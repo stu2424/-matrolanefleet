@@ -7,20 +7,21 @@
 <style>
 :root {
   --bg: #eef2fb; --surface: #ffffff; --fg: #0f1a33; --muted: #5d6a86; --line: #dfe5f3;
-  --accent: #0b4fe0; --accent-fg: #ffffff; --chip: #e1eaff; --danger: #c23a3a; --good: #12805c;
+  --accent: #0b4fe0; --accent-fg: #ffffff; --chip: #e1eaff; --danger: #c23a3a; --good: #12805c; --warn: #9a5b00;
   --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
-  :root { --bg: #0a1020; --surface: #141d35; --fg: #eaf0ff; --muted: #93a1c4; --line: #243152; --accent: #4f86ff; --accent-fg: #06122e; --chip: #1c2a4d; --danger: #ff7b7b; --good: #4ccf9f; color-scheme: dark; }
+  :root { --bg: #0a1020; --surface: #141d35; --fg: #eaf0ff; --muted: #93a1c4; --line: #243152; --accent: #4f86ff; --accent-fg: #06122e; --chip: #1c2a4d; --danger: #ff7b7b; --good: #4ccf9f; --warn: #f5b546; color-scheme: dark; }
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 15px; line-height: 1.45; }
-button, input, select { font: inherit; color: inherit; }
+button, input { font: inherit; color: inherit; }
 button { cursor: pointer; }
+[hidden] { display: none !important; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-.wrap { max-width: 980px; margin: 0 auto; padding: 20px 16px 60px; }
-header.bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+.wrap { max-width: 1000px; margin: 0 auto; padding: 20px 16px 60px; }
+header.bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
 h1 { margin: 0; font-size: 24px; letter-spacing: -0.02em; }
 h1 span { color: var(--accent); }
 .sub { color: var(--muted); font-size: 13px; margin: 2px 0 0; }
@@ -30,53 +31,39 @@ h1 span { color: var(--accent); }
 .btn.danger { background: transparent; color: var(--danger); border: 1.5px solid var(--danger); }
 .btn.small { padding: 6px 12px; font-size: 13px; border-radius: 8px; }
 .btn:disabled { opacity: .55; cursor: not-allowed; }
-label.f { display: flex; flex-direction: column; gap: 5px; font-weight: 600; font-size: 13px; color: var(--muted); min-width: 0; }
-input, select { background: var(--bg); border: 1.5px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 15px; width: 100%; min-width: 0; }
+label.f { display: flex; flex-direction: column; gap: 5px; font-weight: 600; font-size: 13px; color: var(--muted); }
+input { background: var(--bg); border: 1.5px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 15px; width: 100%; min-width: 0; }
 .msg { margin: 10px 0 0; font-weight: 600; font-size: 14px; }
-.msg.err { color: var(--danger); } .msg.ok { color: var(--good); }
+.msg.err { color: var(--danger); }
 #login { max-width: 380px; margin: 12vh auto 0; display: flex; flex-direction: column; gap: 14px; }
-.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.grid .full { grid-column: 1 / -1; }
-@media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
-.list { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
-.row { display: grid; grid-template-columns: 96px minmax(0, 1fr) auto; gap: 14px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 10px; }
-.row .thumb { width: 96px; aspect-ratio: 4 / 3; border-radius: 10px; background: var(--chip); overflow: hidden; display: grid; place-items: center; color: var(--muted); font-size: 12px; font-weight: 600; }
-.row .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.row h3 { margin: 0; font-size: 16px; }
-.row .meta { color: var(--muted); font-size: 13px; }
-.row .price { font-weight: 800; color: var(--accent); }
-.row .acts { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
-.pill { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--chip); color: var(--good); }
-.pill.off { color: var(--muted); }
-@media (max-width: 640px) { .row { grid-template-columns: 80px minmax(0, 1fr); } .row .thumb { width: 80px; } .row .acts { grid-column: 1 / -1; justify-content: flex-start; } }
-.photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; margin-top: 6px; }
-.ph { position: relative; border-radius: 10px; overflow: hidden; background: var(--chip); aspect-ratio: 4 / 3; border: 2px solid transparent; }
-.ph.cover { border-color: var(--accent); }
-.ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.ph .tag { position: absolute; left: 6px; top: 6px; background: var(--accent); color: var(--accent-fg); font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; }
-.ph .tools { position: absolute; inset: auto 0 0 0; display: flex; gap: 4px; padding: 4px; background: linear-gradient(0deg, rgba(0,0,0,.6), transparent); }
-.ph .tools button { flex: 1; border: 0; border-radius: 6px; background: rgba(255,255,255,.9); color: #111; font-size: 11px; font-weight: 700; padding: 4px 2px; }
-.tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+.tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
 .tabbtn { border: 1.5px solid var(--line); background: transparent; border-radius: 999px; padding: 8px 16px; font-weight: 700; color: var(--muted); }
 .tabbtn[aria-selected="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
-.count { background: var(--danger); color: #fff; border-radius: 999px; font-size: 11px; padding: 1px 7px; margin-left: 4px; }
+.count { background: var(--danger); color: #fff; border-radius: 999px; font-size: 11px; padding: 1px 7px; margin-left: 6px; }
+.list { display: flex; flex-direction: column; gap: 10px; }
+.row { display: grid; grid-template-columns: 110px minmax(0, 1fr) auto; gap: 14px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 10px; }
+.row .thumb { width: 110px; aspect-ratio: 4 / 3; border-radius: 10px; background: var(--chip); overflow: hidden; display: grid; place-items: center; color: var(--muted); font-size: 12px; font-weight: 600; }
+.row .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.row h3, .bk h3 { margin: 0 0 2px; font-size: 16px; }
+.meta { color: var(--muted); font-size: 13px; }
+.price { font-weight: 800; color: var(--accent); }
+.acts { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+.pill { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--chip); color: var(--good); white-space: nowrap; }
+.pill.warn { color: var(--warn); } .pill.bad { color: var(--danger); } .pill.grey { color: var(--muted); }
 .bk { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
-.bk h3 { margin: 0 0 2px; font-size: 16px; }
-.bk .line { color: var(--muted); font-size: 13px; }
-.bk .who { font-weight: 700; margin-top: 6px; user-select: all; }
-.pill.pend { color: #a86400; } .pill.bad { color: var(--danger); }
-@media (max-width: 640px) { .bk { grid-template-columns: 1fr; } }
+.who { font-weight: 700; margin-top: 6px; user-select: all; }
+.thumbs { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.thumbs img { width: 64px; height: 48px; object-fit: cover; border-radius: 6px; }
 .empty { text-align: center; color: var(--muted); padding: 30px 10px; }
-.check { display: flex; align-items: center; gap: 10px; font-weight: 600; }
-.check input { width: 20px; height: 20px; accent-color: var(--accent); }
-.toggle { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--muted); }
-.toggle input { width: 18px; height: 18px; accent-color: var(--accent); }
+@media (max-width: 640px) {
+  .row { grid-template-columns: 90px minmax(0, 1fr); } .row .thumb { width: 90px; }
+  .row .acts, .bk .acts { grid-column: 1 / -1; justify-content: flex-start; } .bk { grid-template-columns: 1fr; }
+}
 </style>
 </head>
 <body>
 <div class="wrap">
 
-  <!-- Login -->
   <section id="login" class="card" hidden>
     <div>
       <h1>Rent<span>Drive</span> Admin</h1>
@@ -90,61 +77,22 @@ input, select { background: var(--bg); border: 1.5px solid var(--line); border-r
     </form>
   </section>
 
-  <!-- Dashboard -->
   <section id="dash" hidden>
     <header class="bar">
       <div>
         <h1>Rent<span>Drive</span> Admin</h1>
         <p class="sub" id="who"></p>
       </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button class="btn" id="addBtn">Add car</button>
-        <button class="btn ghost" id="outBtn">Sign out</button>
-      </div>
+      <button class="btn ghost" id="outBtn">Sign out</button>
     </header>
 
     <div class="tabs" role="tablist">
-      <button class="tabbtn" id="tabCars" role="tab" aria-selected="true">Cars</button>
-      <button class="tabbtn" id="tabBookings" role="tab" aria-selected="false">Bookings<span class="count" id="pendCount" hidden></span></button>
+      <button class="tabbtn" data-tab="approve" role="tab" aria-selected="true">To approve<span class="count" id="pendCount" hidden></span></button>
+      <button class="tabbtn" data-tab="cars" role="tab" aria-selected="false">All cars</button>
+      <button class="tabbtn" data-tab="bookings" role="tab" aria-selected="false">Bookings</button>
+      <button class="tabbtn" data-tab="users" role="tab" aria-selected="false">Users</button>
     </div>
-    <div id="carsPane">
-    <div id="formCard" class="card" hidden>
-      <h2 id="formTitle" style="margin:0 0 14px;font-size:19px">Add car</h2>
-      <form id="carForm">
-        <div class="grid">
-          <label class="f full" for="fName">Car name<input id="fName" placeholder="Toyota Corolla 2022" required></label>
-          <label class="f" for="fCat">Category
-            <select id="fCat"><option>Economy</option><option>SUV</option><option>Luxury</option><option>Van</option></select>
-          </label>
-          <label class="f" for="fSeats">Seats<input id="fSeats" type="number" min="1" max="30" value="5" required></label>
-          <label class="f" for="fRate">Price per day (Pula)<input id="fRate" type="number" min="0" step="10" placeholder="600" required></label>
-          <label class="f" for="fFuel">Fuel
-            <select id="fFuel"><option>Petrol</option><option>Diesel</option><option>Hybrid</option><option>Electric</option></select>
-          </label>
-          <label class="f" for="fTrans">Transmission
-            <select id="fTrans"><option>Manual</option><option>Automatic</option></select>
-          </label>
-          <label class="check" for="fAvail"><input id="fAvail" type="checkbox" checked> Available to rent</label>
-          <div class="full">
-            <label class="f" for="fFiles">Photos (the first one is the cover)
-              <input id="fFiles" type="file" accept="image/*" multiple>
-            </label>
-            <div class="photos" id="photos"></div>
-          </div>
-        </div>
-        <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap">
-          <button class="btn" id="saveBtn" type="submit">Save car</button>
-          <button class="btn ghost" id="cancelBtn" type="button">Cancel</button>
-        </div>
-        <p class="msg" id="formMsg" role="status" hidden></p>
-      </form>
-    </div>
-
-    <div class="list" id="list"></div>
-    </div>
-    <div id="bookPane" hidden>
-      <div class="list" id="bookList"></div>
-    </div>
+    <div class="list" id="pane"></div>
   </section>
 
   <p class="msg err" id="fatal" role="alert" hidden></p>
@@ -163,249 +111,135 @@ input, select { background: var(--bg); border: 1.5px solid var(--line); border-r
     messagingSenderId: "864975588378",
     appId: "1:864975588378:web:5858e13ff73b5f6c9195a3"
   };
-  var CLOUD_NAME = "jfgrjd7e";
-  var UPLOAD_PRESET = "matrolane_cars";
 
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
-  function show(el, on) { el.hidden = !on; }
   function say(el, text, kind) { el.textContent = text; el.className = "msg" + (kind ? " " + kind : ""); el.hidden = !text; }
   function thumb(url, w) { return String(url).replace("/upload/", "/upload/w_" + w + ",q_auto,f_auto/"); }
   function money(n) { return "P" + Number(n || 0).toLocaleString("en-US"); }
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function iso(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+  function parseDay(s) { var p = s.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function dayKeys(from, to) { var out = [], d = parseDay(from), end = parseDay(to); while (d < end) { out.push(iso(d)); d.setDate(d.getDate() + 1); } return out; }
+  function niceDay(s) { try { return parseDay(s).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }); } catch (e) { return s || ""; } }
+  function when(t) { return t && t.toDate ? t.toDate().toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : ""; }
+  function newest(a, b) { var x = a.createdAt && a.createdAt.seconds || 0, y = b.createdAt && b.createdAt.seconds || 0; return y - x; }
 
   if (typeof firebase === "undefined") {
     say($("fatal"), "Could not load Firebase. Check your internet connection and reload this page.", "err");
     return;
   }
   firebase.initializeApp(FIREBASE_CONFIG);
-  var auth = firebase.auth();
-  var db = firebase.firestore();
-  var carsRef = db.collection("cars");
+  var auth = firebase.auth(), db = firebase.firestore();
 
-  var cars = [];
-  var bookings = [];
-  var pendingCancel = null;
-  var unsubB = null;
-  var bookingsRef = db.collection("bookings");
-  var editingId = null;
-  var photos = [];     // { url } for saved photos, { file, preview } for new ones
-  var pendingDelete = null;
-  var unsub = null;
+  var cars = [], bookings = [], users = [], usersById = {};
+  var tab = "approve", pending = null, unsubs = [];
+
+  function stop() { unsubs.forEach(function (u) { u(); }); unsubs = []; }
+  function watch(name, assign) {
+    unsubs.push(db.collection(name).onSnapshot(function (snap) {
+      assign(snap.docs.map(function (d) { var x = d.data(); x.id = d.id; return x; })); draw();
+    }, function (err) { say($("fatal"), "Could not load " + name + ": " + err.message + " (check the admin email in your Firestore rules)", "err"); }));
+  }
 
   /* ---------- sign in ---------- */
   auth.onAuthStateChanged(function (user) {
+    stop();
     if (user) {
       $("who").textContent = "Signed in as " + user.email;
-      show($("login"), false); show($("dash"), true);
-      if (unsub) unsub();
-      unsub = carsRef.onSnapshot(function (snap) {
-        cars = snap.docs.map(function (d) { var x = d.data(); x.id = d.id; return x; });
-        cars.sort(function (a, b) { return String(a.name).localeCompare(String(b.name)); });
-        renderList();
-      }, function (err) { say($("fatal"), "Could not load cars: " + err.message, "err"); });
-      if (unsubB) unsubB();
-      unsubB = bookingsRef.orderBy("createdAt", "desc").onSnapshot(function (snap) {
-        bookings = snap.docs.map(function (d) { var x = d.data(); x.id = d.id; return x; });
-        renderBookings();
-      }, function (err) { say($("fatal"), "Could not load bookings: " + err.message + " (check the admin email in your Firestore rules)", "err"); });
-    } else {
-      if (unsub) { unsub(); unsub = null; }
-      if (unsubB) { unsubB(); unsubB = null; }
-      show($("dash"), false); show($("login"), true);
-    }
+      $("login").hidden = true; $("dash").hidden = false; say($("fatal"), "");
+      watch("cars", function (a) { cars = a.sort(newest); });
+      watch("bookings", function (a) { bookings = a.sort(newest); });
+      watch("users", function (a) { users = a; usersById = {}; a.forEach(function (u) { usersById[u.id] = u; }); });
+    } else { $("dash").hidden = true; $("login").hidden = false; }
   });
   $("loginForm").addEventListener("submit", function (e) {
-    e.preventDefault();
-    $("loginBtn").disabled = true; say($("loginMsg"), "");
-    auth.signInWithEmailAndPassword($("email").value.trim(), $("password").value)
-      .catch(function (err) {
-        var bad = ["auth/invalid-credential", "auth/wrong-password", "auth/user-not-found", "auth/invalid-email"];
-        say($("loginMsg"), bad.indexOf(err.code) > -1 ? "Wrong email or password." : "Could not sign in: " + err.message, "err");
-      })
-      .then(function () { $("loginBtn").disabled = false; });
+    e.preventDefault(); $("loginBtn").disabled = true; say($("loginMsg"), "");
+    auth.signInWithEmailAndPassword($("email").value.trim(), $("password").value).catch(function (err) {
+      var bad = ["auth/invalid-credential", "auth/wrong-password", "auth/user-not-found", "auth/invalid-email"];
+      say($("loginMsg"), bad.indexOf(err.code) > -1 ? "Wrong email or password." : "Could not sign in: " + err.message, "err");
+    }).then(function () { $("loginBtn").disabled = false; });
   });
   $("outBtn").addEventListener("click", function () { auth.signOut(); });
 
-  /* ---------- list ---------- */
-  function renderList() {
-    var box = $("list");
-    if (!cars.length) { box.innerHTML = '<div class="card empty">No cars yet. Click <b>Add car</b> to add your first one.</div>'; return; }
-    box.innerHTML = cars.map(function (c) {
-      var img = (c.photos && c.photos[0]) ? '<img src="' + esc(thumb(c.photos[0], 300)) + '" alt="">' : "No photo";
-      var meta = [c.cat, (c.seats || "?") + " seats", c.fuel, c.transmission].filter(Boolean).join(" • ");
-      var del = pendingDelete === c.id
-        ? '<button class="btn danger small" data-yes="' + c.id + '">Yes, delete</button><button class="btn ghost small" data-no="1">Keep</button>'
-        : '<button class="btn ghost small" data-edit="' + c.id + '">Edit</button><button class="btn danger small" data-del="' + c.id + '">Delete</button>';
-      return '<article class="row"><div class="thumb">' + img + '</div>' +
-        '<div style="min-width:0"><h3>' + esc(c.name) + '</h3><div class="meta">' + esc(meta) + '</div>' +
-        '<div><span class="price">' + money(c.rate) + '/day</span> &nbsp; <span class="pill' + (c.available ? "" : " off") + '">' + (c.available ? "Available" : "Hidden") + '</span></div></div>' +
-        '<div class="acts"><label class="toggle"><input type="checkbox" data-avail="' + c.id + '"' + (c.available ? " checked" : "") + '> Available</label>' + del + '</div></article>';
-    }).join("");
-  }
-  $("list").addEventListener("click", function (e) {
-    var t = e.target.closest("button"); if (!t) return;
-    if (t.dataset.edit) openForm(t.dataset.edit);
-    else if (t.dataset.del) { pendingDelete = t.dataset.del; renderList(); }
-    else if (t.dataset.no) { pendingDelete = null; renderList(); }
-    else if (t.dataset.yes) {
-      carsRef.doc(t.dataset.yes).delete().catch(function (err) { say($("fatal"), "Could not delete: " + err.message, "err"); });
-      pendingDelete = null;
-    }
-  });
-  $("list").addEventListener("change", function (e) {
-    var id = e.target.dataset && e.target.dataset.avail; if (!id) return;
-    carsRef.doc(id).update({ available: e.target.checked }).catch(function (err) {
-      say($("fatal"), "Could not update: " + err.message, "err"); e.target.checked = !e.target.checked;
-    });
-  });
-
   /* ---------- tabs ---------- */
-  function pad(n) { return (n < 10 ? "0" : "") + n; }
-  function iso(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
-  function parseDay(s) { var p = s.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
-  function dayKeys(from, to) { var out = [], d = parseDay(from), end = parseDay(to); while (d < end) { out.push(iso(d)); d.setDate(d.getDate() + 1); } return out; }
-  function niceDay(s) { return parseDay(s).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }); }
-  function selectTab(which) {
-    $("tabCars").setAttribute("aria-selected", which === "cars"); $("tabBookings").setAttribute("aria-selected", which === "bookings");
-    show($("carsPane"), which === "cars"); show($("bookPane"), which === "bookings");
-    $("addBtn").hidden = which !== "cars";
-  }
-  $("tabCars").addEventListener("click", function () { selectTab("cars"); });
-  $("tabBookings").addEventListener("click", function () { selectTab("bookings"); });
-
-  /* ---------- bookings ---------- */
-  var LABEL = { pending: "Pending", confirmed: "Confirmed", cancelled: "Cancelled" };
-  function renderBookings() {
-    var pend = bookings.filter(function (b) { return b.status === "pending"; }).length;
-    $("pendCount").textContent = pend; $("pendCount").hidden = !pend;
-    var box = $("bookList");
-    if (!bookings.length) { box.innerHTML = '<div class="card empty">No bookings yet. They will appear here as soon as a customer books.</div>'; return; }
-    box.innerHTML = bookings.map(function (b) {
-      var acts = "";
-      if (pendingCancel === b.id) acts = '<button class="btn danger small" data-yes="' + b.id + '">Yes, cancel booking</button><button class="btn ghost small" data-keep="1">Keep</button>';
-      else {
-        if (b.status === "pending") acts += '<button class="btn small" data-confirm="' + b.id + '">Confirm</button>';
-        if (b.status !== "cancelled") acts += '<button class="btn danger small" data-cancel="' + b.id + '">Cancel</button>';
-      }
-      var placed = b.createdAt && b.createdAt.toDate ? b.createdAt.toDate().toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
-      return '<article class="bk"><div style="min-width:0"><h3>' + esc(b.carName) + ' <span class="pill ' + (b.status === "confirmed" ? "" : b.status === "cancelled" ? "bad" : "pend") + '">' + esc(LABEL[b.status] || b.status) + '</span></h3>' +
-        '<div class="line">' + esc(b.place) + ' · ' + niceDay(b.from) + ' to ' + niceDay(b.to) + ' · ' + b.days + (b.days > 1 ? " days" : " day") + ' · <b>' + money(b.total) + '</b></div>' +
-        '<div class="who">' + esc(b.name) + ' · ' + esc(b.phone) + '</div>' +
-        (placed ? '<div class="line">Booked ' + esc(placed) + '</div>' : '') + '</div>' +
-        '<div class="acts" style="display:flex;gap:8px;flex-wrap:wrap">' + acts + '</div></article>';
-    }).join("");
-  }
-  $("bookList").addEventListener("click", function (e) {
-    var t = e.target.closest("button"); if (!t) return;
-    var d = t.dataset;
-    if (d.confirm) bookingsRef.doc(d.confirm).update({ status: "confirmed" }).catch(function (err) { say($("fatal"), "Could not confirm: " + err.message, "err"); });
-    else if (d.cancel) { pendingCancel = d.cancel; renderBookings(); }
-    else if (d.keep) { pendingCancel = null; renderBookings(); }
-    else if (d.yes) {
-      var b = bookings.filter(function (x) { return x.id === d.yes; })[0]; pendingCancel = null;
-      if (!b) return;
-      var batch = db.batch();
-      batch.update(bookingsRef.doc(b.id), { status: "cancelled" });
-      dayKeys(b.from, b.to).forEach(function (k) { batch.delete(db.collection("busy").doc(b.carId + "_" + k)); });
-      batch.commit().catch(function (err) { say($("fatal"), "Could not cancel: " + err.message, "err"); });
-    }
-  });
-
-  /* ---------- form ---------- */
-  function openForm(id) {
-    editingId = id || null;
-    var c = id ? cars.filter(function (x) { return x.id === id; })[0] : null;
-    $("formTitle").textContent = c ? "Edit car" : "Add car";
-    $("fName").value = c ? c.name : "";
-    $("fCat").value = c ? c.cat : "Economy";
-    $("fSeats").value = c ? c.seats : 5;
-    $("fRate").value = c ? c.rate : "";
-    $("fFuel").value = (c && c.fuel) || "Petrol";
-    $("fTrans").value = (c && c.transmission) || "Manual";
-    $("fAvail").checked = c ? !!c.available : true;
-    $("fFiles").value = "";
-    photos = ((c && c.photos) || []).map(function (u) { return { url: u }; });
-    say($("formMsg"), "");
-    renderPhotos();
-    show($("formCard"), true);
-    $("formCard").scrollIntoView({ behavior: "smooth", block: "start" });
-    $("fName").focus();
-  }
-  function closeForm() { photos.forEach(function (p) { if (p.preview) URL.revokeObjectURL(p.preview); }); photos = []; show($("formCard"), false); editingId = null; }
-  $("addBtn").addEventListener("click", function () { openForm(null); });
-  $("cancelBtn").addEventListener("click", closeForm);
-
-  function renderPhotos() {
-    $("photos").innerHTML = photos.map(function (p, i) {
-      var src = p.url ? thumb(p.url, 300) : p.preview;
-      return '<div class="ph' + (i === 0 ? " cover" : "") + '"><img src="' + esc(src) + '" alt="">' +
-        (i === 0 ? '<span class="tag">Cover</span>' : "") +
-        '<div class="tools">' + (i > 0 ? '<button type="button" data-cover="' + i + '">Make cover</button>' : "") +
-        '<button type="button" data-rm="' + i + '">Remove</button></div></div>';
-    }).join("");
-  }
-  $("photos").addEventListener("click", function (e) {
+  document.querySelector(".tabs").addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b) return;
-    if (b.dataset.cover) { var p = photos.splice(+b.dataset.cover, 1)[0]; photos.unshift(p); }
-    else if (b.dataset.rm) { var r = photos.splice(+b.dataset.rm, 1)[0]; if (r.preview) URL.revokeObjectURL(r.preview); }
-    renderPhotos();
-  });
-  $("fFiles").addEventListener("change", function (e) {
-    Array.prototype.forEach.call(e.target.files, function (f) { photos.push({ file: f, preview: URL.createObjectURL(f) }); });
-    e.target.value = ""; renderPhotos();
+    tab = b.dataset.tab; pending = null;
+    Array.prototype.forEach.call(document.querySelectorAll(".tabbtn"), function (x) { x.setAttribute("aria-selected", x === b); });
+    draw();
   });
 
-  /* ---------- photo upload (resize, then Cloudinary) ---------- */
-  function resize(file) {
-    return new Promise(function (resolve) {
-      if (!window.createImageBitmap) return resolve(file);
-      createImageBitmap(file).then(function (bmp) {
-        var max = 1600, s = Math.min(1, max / Math.max(bmp.width, bmp.height));
-        var c = document.createElement("canvas"); c.width = Math.round(bmp.width * s); c.height = Math.round(bmp.height * s);
-        c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
-        c.toBlob(function (b) { resolve(b || file); }, "image/jpeg", 0.85);
-      }).catch(function () { resolve(file); });
-    });
+  /* ---------- drawing ---------- */
+  var CAR_PILL = { pending: ["Waiting for approval", "warn"], approved: ["Live", ""], rejected: ["Not approved", "bad"] };
+  function ownerOf(id, fallback) {
+    var u = usersById[id]; if (!u) return esc(fallback || "Unknown owner");
+    return esc((u.type === "company" && u.companyName ? u.companyName + " (" + u.name + ")" : u.name) + " · " + u.phone + " · " + u.email);
   }
-  function upload(file) {
-    return resize(file).then(function (blob) {
-      var fd = new FormData(); fd.append("file", blob); fd.append("upload_preset", UPLOAD_PRESET);
-      return fetch("https://api.cloudinary.com/v1_1/" + CLOUD_NAME + "/image/upload", { method: "POST", body: fd });
-    }).then(function (r) {
-      return r.json().then(function (j) {
-        if (!r.ok || !j.secure_url) throw new Error((j.error && j.error.message) || "Upload failed");
-        return j.secure_url;
-      });
-    });
+  function carRow(c) {
+    var img = c.photos && c.photos[0] ? '<img src="' + esc(thumb(c.photos[0], 300)) + '" alt="">' : "No photo";
+    var st = CAR_PILL[c.status] || ["Old test car", "grey"];
+    var acts = "";
+    if (pending === "car:" + c.id) acts = '<button class="btn danger small" data-rm-yes="' + c.id + '">Yes, delete</button><button class="btn ghost small" data-no="1">Keep</button>';
+    else {
+      if (c.status === "pending" || c.status === "rejected") acts += '<button class="btn small" data-approve="' + c.id + '">Approve</button>';
+      if (c.status === "pending") acts += '<button class="btn ghost small" data-reject="' + c.id + '">Reject</button>';
+      if (c.status === "approved") acts += '<button class="btn ghost small" data-reject="' + c.id + '">Take down</button>';
+      acts += '<button class="btn danger small" data-rm="' + c.id + '">Delete</button>';
+    }
+    var more = (c.photos || []).slice(1, 6).map(function (u) { return '<img src="' + esc(thumb(u, 200)) + '" alt="">'; }).join("");
+    return '<article class="row"><div class="thumb">' + img + '</div><div style="min-width:0">' +
+      '<h3>' + esc(c.name) + ' <span class="pill ' + st[1] + '">' + esc(st[0]) + '</span></h3>' +
+      '<div class="meta">' + esc([c.cat, (c.seats || "?") + " seats", c.fuel, c.transmission, c.city].filter(Boolean).join(" • ")) + '</div>' +
+      '<div><span class="price">' + money(c.rate) + '/day</span></div>' +
+      '<div class="meta">Owner: ' + ownerOf(c.ownerId, c.ownerName) + '</div>' +
+      (more ? '<div class="thumbs">' + more + '</div>' : '') + '</div><div class="acts">' + acts + '</div></article>';
+  }
+  function bookingRow(b) {
+    var st = { pending: "warn", confirmed: "", declined: "bad", cancelled: "bad" }[b.status];
+    var acts = "";
+    if (pending === "bk:" + b.id) acts = '<button class="btn danger small" data-bk-yes="' + b.id + '">Yes, cancel booking</button><button class="btn ghost small" data-no="1">Keep</button>';
+    else if (b.status === "pending" || b.status === "confirmed") acts = '<button class="btn danger small" data-bk="' + b.id + '">Cancel booking</button>';
+    return '<article class="bk"><div style="min-width:0"><h3>' + esc(b.carName) + ' <span class="pill ' + (st == null ? "grey" : st) + '">' + esc(b.status || "old") + '</span></h3>' +
+      '<div class="meta">' + niceDay(b.from) + ' to ' + niceDay(b.to) + ' · ' + (b.days || "?") + ' day(s) · <b>' + money(b.total) + '</b></div>' +
+      '<div class="who">Renter: ' + esc(b.renterName || b.name) + ' · ' + esc(b.renterPhone || b.phone) + '</div>' +
+      (b.ownerId ? '<div class="meta">Owner: ' + ownerOf(b.ownerId) + '</div>' : '') +
+      (when(b.createdAt) ? '<div class="meta">Requested ' + esc(when(b.createdAt)) + '</div>' : '') + '</div><div class="acts">' + acts + '</div></article>';
+  }
+  function userRow(u) {
+    var mine = cars.filter(function (c) { return c.ownerId === u.id; }).length;
+    return '<article class="bk"><div><h3>' + esc(u.type === "company" && u.companyName ? u.companyName : u.name) +
+      ' <span class="pill grey">' + esc(u.type) + '</span></h3><div class="who">' + esc(u.name) + ' · ' + esc(u.phone) + '</div>' +
+      '<div class="meta">' + esc(u.email) + ' · ' + mine + (mine === 1 ? " car" : " cars") + '</div></div></article>';
+  }
+  function draw() {
+    var wait = cars.filter(function (c) { return c.status === "pending"; });
+    $("pendCount").textContent = wait.length; $("pendCount").hidden = !wait.length;
+    var html;
+    if (tab === "approve") html = wait.length ? wait.map(carRow).join("") : '<div class="card empty">Nothing waiting. New listings appear here for approval.</div>';
+    else if (tab === "cars") html = cars.length ? cars.map(carRow).join("") : '<div class="card empty">No cars yet.</div>';
+    else if (tab === "bookings") html = bookings.length ? bookings.map(bookingRow).join("") : '<div class="card empty">No bookings yet.</div>';
+    else html = users.length ? users.map(userRow).join("") : '<div class="card empty">No users yet.</div>';
+    $("pane").innerHTML = html;
   }
 
-  $("carForm").addEventListener("submit", function (e) {
-    e.preventDefault();
-    $("saveBtn").disabled = true;
-    var total = photos.filter(function (p) { return p.file; }).length, done = 0;
-    var urls = [];
-    say($("formMsg"), total ? "Uploading photos (0 of " + total + ")…" : "Saving…");
-    photos.reduce(function (chain, p) {
-      return chain.then(function () {
-        if (p.url) { urls.push(p.url); return; }
-        return upload(p.file).then(function (u) { urls.push(u); done++; say($("formMsg"), "Uploading photos (" + done + " of " + total + ")…"); });
-      });
-    }, Promise.resolve()).then(function () {
-      var data = {
-        name: $("fName").value.trim(), cat: $("fCat").value, seats: +$("fSeats").value, rate: +$("fRate").value,
-        fuel: $("fFuel").value, transmission: $("fTrans").value, available: $("fAvail").checked, photos: urls
-      };
-      if (editingId) return carsRef.doc(editingId).update(data);
-      data.createdAt = firebase.firestore.FieldValue.serverTimestamp();
-      return carsRef.add(data);
-    }).then(function () {
-      closeForm();
-    }).catch(function (err) {
-      var m = String(err.message || err);
-      if (/permission/i.test(m)) m = "This account is not allowed to change cars. Check the admin email in your Firestore rules.";
-      else if (/preset|upload/i.test(m)) m = "Photo upload failed: " + m + ". Check the preset is named matrolane_cars and set to Unsigned.";
-      say($("formMsg"), m, "err");
-    }).then(function () { $("saveBtn").disabled = false; });
+  /* ---------- actions ---------- */
+  function fail(prefix) { return function (err) { say($("fatal"), prefix + err.message, "err"); }; }
+  $("pane").addEventListener("click", function (e) {
+    var t = e.target.closest("button"); if (!t) return; var d = t.dataset;
+    if (d.approve) db.collection("cars").doc(d.approve).update({ status: "approved" }).catch(fail("Could not approve: "));
+    else if (d.reject) db.collection("cars").doc(d.reject).update({ status: "rejected" }).catch(fail("Could not update: "));
+    else if (d.rm) { pending = "car:" + d.rm; draw(); }
+    else if (d.rmYes) { pending = null; db.collection("cars").doc(d.rmYes).delete().catch(fail("Could not delete: ")); }
+    else if (d.bk) { pending = "bk:" + d.bk; draw(); }
+    else if (d.no) { pending = null; draw(); }
+    else if (d.bkYes) {
+      var b = bookings.filter(function (x) { return x.id === d.bkYes; })[0]; pending = null; if (!b) return;
+      var batch = db.batch();
+      batch.update(db.collection("bookings").doc(b.id), { status: "cancelled" });
+      if (b.carId && b.from && b.to) dayKeys(b.from, b.to).forEach(function (k) { batch.delete(db.collection("busy").doc(b.carId + "_" + k)); });
+      batch.commit().catch(fail("Could not cancel: "));
+    }
   });
 })();
 </script>
