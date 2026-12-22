@@ -2,107 +2,283 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RentDrive Admin</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>[hidden]{display:none!important}img{max-width:100%}body{margin:0}</style>
+<title>RentDrive</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
 <style>
+/* Layout: a single phone-width column (max 430px) centred on larger screens; sticky bottom tab bar; views swap in place. */
 :root {
-  --bg: #eef2fb; --surface: #ffffff; --fg: #0f1a33; --muted: #5d6a86; --line: #dfe5f3;
-  --accent: #0b4fe0; --accent-fg: #ffffff; --chip: #e1eaff; --danger: #c23a3a; --good: #12805c; --warn: #9a5b00;
-  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  color-scheme: light;
+  --bg: #e9eefb;
+  --app: #f7f9ff;
+  --surface: #ffffff;
+  --chip: #e1eaff;
+  --fg: #0f1a33;
+  --muted: #5d6a86;
+  --line: #e3e8f4;
+  --accent: #0b4fe0;
+  --accent-fg: #ffffff;
+  --star: #f5a623;
+  --good: #12805c;
+  --danger: #c23a3a;
+  --car: #101b33;
+  --glass: #8fb0ee;
+  --font: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 @media (prefers-color-scheme: dark) {
-  :root { --bg: #0a1020; --surface: #141d35; --fg: #eaf0ff; --muted: #93a1c4; --line: #243152; --accent: #4f86ff; --accent-fg: #06122e; --chip: #1c2a4d; --danger: #ff7b7b; --good: #4ccf9f; --warn: #f5b546; color-scheme: dark; }
+  :root:not([data-theme="light"]) {
+    --bg: #070b16; --app: #0d1426; --surface: #151e36; --chip: #1c2a4d; --fg: #eaf0ff; --muted: #93a1c4;
+    --line: #243152; --accent: #4f86ff; --accent-fg: #06122e; --star: #f5b546; --good: #4ccf9f; --danger: #ff7b7b;
+    --car: #c9d6f5; --glass: #35508f; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #070b16; --app: #0d1426; --surface: #151e36; --chip: #1c2a4d; --fg: #eaf0ff; --muted: #93a1c4;
+  --line: #243152; --accent: #4f86ff; --accent-fg: #06122e; --star: #f5b546; --good: #4ccf9f; --danger: #ff7b7b;
+  --car: #c9d6f5; --glass: #35508f; color-scheme: dark;
 }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 15px; line-height: 1.45; }
-button, input { font: inherit; color: inherit; }
-button { cursor: pointer; }
-[hidden] { display: none !important; }
-:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-.wrap { max-width: 1000px; margin: 0 auto; padding: 20px 16px 60px; }
-header.bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
-h1 { margin: 0; font-size: 24px; letter-spacing: -0.02em; }
-h1 span { color: var(--accent); }
-.sub { color: var(--muted); font-size: 13px; margin: 2px 0 0; }
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
-.btn { background: var(--accent); color: var(--accent-fg); border: 0; border-radius: 10px; padding: 10px 16px; font-weight: 700; }
-.btn.ghost { background: transparent; color: var(--fg); border: 1.5px solid var(--line); }
-.btn.danger { background: transparent; color: var(--danger); border: 1.5px solid var(--danger); }
-.btn.small { padding: 6px 12px; font-size: 13px; border-radius: 8px; }
-.btn:disabled { opacity: .55; cursor: not-allowed; }
-label.f { display: flex; flex-direction: column; gap: 5px; font-weight: 600; font-size: 13px; color: var(--muted); }
-input { background: var(--bg); border: 1.5px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 15px; width: 100%; min-width: 0; }
-.msg { margin: 10px 0 0; font-weight: 600; font-size: 14px; }
-.msg.err { color: var(--danger); }
-#login { max-width: 380px; margin: 12vh auto 0; display: flex; flex-direction: column; gap: 14px; }
-.tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
-.tabbtn { border: 1.5px solid var(--line); background: transparent; border-radius: 999px; padding: 8px 16px; font-weight: 700; color: var(--muted); }
-.tabbtn[aria-selected="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
-.count { background: var(--danger); color: #fff; border-radius: 999px; font-size: 11px; padding: 1px 7px; margin-left: 6px; }
-.list { display: flex; flex-direction: column; gap: 10px; }
-.row { display: grid; grid-template-columns: 110px minmax(0, 1fr) auto; gap: 14px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 10px; }
-.row .thumb { width: 110px; aspect-ratio: 4 / 3; border-radius: 10px; background: var(--chip); overflow: hidden; display: grid; place-items: center; color: var(--muted); font-size: 12px; font-weight: 600; }
-.row .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.row h3, .bk h3 { margin: 0 0 2px; font-size: 16px; }
-.meta { color: var(--muted); font-size: 13px; }
-.price { font-weight: 800; color: var(--accent); }
-.acts { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
-.pill { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--chip); color: var(--good); white-space: nowrap; }
-.pill.warn { color: var(--warn); } .pill.bad { color: var(--danger); } .pill.grey { color: var(--muted); }
-.bk { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
-.who { font-weight: 700; margin-top: 6px; user-select: all; }
-.thumbs { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
-.thumbs img { width: 64px; height: 48px; object-fit: cover; border-radius: 6px; }
-.empty { text-align: center; color: var(--muted); padding: 30px 10px; }
-@media (max-width: 640px) {
-  .row { grid-template-columns: 90px minmax(0, 1fr); } .row .thumb { width: 90px; }
-  .row .acts, .bk .acts { grid-column: 1 / -1; justify-content: flex-start; } .bk { grid-template-columns: 1fr; }
+html, body { min-height: 100%; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 15px; line-height: 1.4;
+  padding-block: 0;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
 }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: none; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 10px; }
+
+.phone {
+  max-width: 430px; margin: 0 auto; min-height: 100vh; background: var(--app);
+  display: flex; flex-direction: column; position: relative;
+  box-shadow: 0 0 0 1px var(--line);
+}
+main { flex: 1; padding: 16px 16px 24px; display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+
+/* header */
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.brand svg { width: 64px; height: auto; flex: none; color: var(--accent); }
+.brand b { display: block; font-size: 30px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
+.brand b span { color: var(--accent); }
+.brand small { display: block; color: var(--muted); font-weight: 600; font-size: 13px; margin-top: 3px; }
+.avatar { width: 48px; height: 48px; border-radius: 50%; background: var(--chip); display: grid; place-items: center; flex: none; }
+.avatar svg { width: 24px; height: 24px; color: var(--fg); }
+
+/* banner */
+.banner {
+  position: relative; border-radius: 20px; overflow: hidden; color: #fff; min-height: 170px; padding: 20px 18px;
+  background: linear-gradient(100deg, #0a2a7a 0%, #1747c4 45%, #5c97f0 100%);
+  display: flex; flex-direction: column; align-items: flex-start; gap: 6px;
+}
+.banner::after {
+  content: ""; position: absolute; inset: auto 0 0 0; height: 34%;
+  background: linear-gradient(0deg, rgba(8,20,50,.55), transparent);
+}
+.banner h1 { margin: 0; font-size: 26px; line-height: 1.12; letter-spacing: -0.02em; font-weight: 800; max-width: 11ch; text-wrap: balance; position: relative; z-index: 2; }
+.banner p { margin: 0; font-weight: 600; font-size: 14px; position: relative; z-index: 2; }
+.banner .cta { margin-top: 8px; position: relative; z-index: 2; background: #0b4fe0; color: #fff; font-weight: 700; padding: 11px 18px; border-radius: 999px; display: inline-flex; gap: 8px; align-items: center; box-shadow: 0 6px 16px rgba(0,0,0,.25); }
+.banner .hero-car { position: absolute; right: -34px; bottom: 6px; width: 62%; max-width: 270px; z-index: 1; }
+.banner .skyline { position: absolute; right: 0; bottom: 0; width: 70%; opacity: .25; }
+
+.banner.photo { min-height: 250px; padding-top: 22px; background: #0a2a7a; justify-content: flex-start; }
+.banner.photo .bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 60% 60%; z-index: 0;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,.55) 38%, #000 70%); mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,.55) 38%, #000 70%); }
+.banner.photo h1 { max-width: 9ch; font-size: 30px; }
+.banner .cta.white { background: #fff; color: #0b3fb8; }
+.banner .carchip { position: absolute; left: 14px; right: 14px; bottom: 12px; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  background: rgba(8,20,50,.55); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); color: #fff; border: 0; border-radius: 14px; padding: 9px 12px; font: inherit; text-align: left; }
+.banner .carchip b { display: block; font-size: 14px; }
+.banner .carchip small { opacity: .85; font-size: 12px; }
+.banner .carchip span { font-weight: 800; font-size: 13px; white-space: nowrap; }
+
+/* search */
+.card { background: var(--surface); border-radius: 18px; border: 1px solid var(--line); box-shadow: 0 8px 24px rgba(15,35,90,.06); }
+.search { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+.field { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.field svg.ico { width: 26px; height: 26px; color: var(--accent); flex: none; }
+.field label { display: block; font-size: 13px; color: var(--muted); font-weight: 600; }
+.field select, .field input[type="date"] {
+  width: 100%; min-width: 0; border: 0; background: transparent; font-weight: 800; font-size: 17px; padding: 2px 0; appearance: none; -webkit-appearance: none; color: var(--fg);
+}
+.field .grow { flex: 1; min-width: 0; }
+.rule { height: 1px; background: var(--line); }
+.dates { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.dates .field + .field { border-left: 1px solid var(--line); padding-left: 12px; }
+.dates .field svg.ico { width: 22px; height: 22px; }
+.dates .field input { font-size: 14px; }
+.dates .field svg.ico { display: none; }
+.dates .field + .field { padding-left: 12px; }
+.primary { width: 100%; background: var(--accent); color: var(--accent-fg); font-weight: 700; font-size: 17px; padding: 14px; border-radius: 999px; display: flex; align-items: center; justify-content: center; gap: 10px; }
+.primary:active { transform: scale(.99); }
+.error { color: var(--danger); font-weight: 600; font-size: 13px; margin: 0; }
+
+/* sections */
+.sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.sec-head h2 { margin: 0; font-size: 22px; letter-spacing: -0.02em; font-weight: 800; }
+.link { color: var(--accent); font-weight: 700; display: inline-flex; gap: 6px; align-items: center; }
+
+.cats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.cat { background: var(--chip); border-radius: 16px; padding: 12px 4px 10px; display: flex; flex-direction: column; align-items: center; gap: 6px; font-weight: 700; font-size: 14px; border: 2px solid transparent; min-width: 0; }
+.cat svg { width: 100%; max-width: 78px; height: auto; color: var(--car); }
+.cat[aria-pressed="true"] { border-color: var(--accent); background: var(--surface); }
+
+.cars { display: flex; flex-direction: column; gap: 12px; }
+.car { display: grid; grid-template-columns: 112px 1fr; gap: 12px; padding: 12px; align-items: center; }
+.car .pic { background: var(--chip); border-radius: 12px; padding: 6px; display: grid; place-items: center; }
+.car .pic svg { width: 100%; height: auto; }
+.car .info { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.car .row { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+.car h3 { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: -0.01em; }
+.car .meta { color: var(--muted); font-weight: 600; font-size: 13px; }
+.car .rate { font-weight: 800; color: var(--accent); font-size: 19px; white-space: nowrap; }
+.car .rate small { font-size: 13px; }
+.car .rating { font-weight: 700; font-size: 13px; display: flex; align-items: center; gap: 4px; }
+.car .rating svg { width: 15px; height: 15px; color: var(--star); }
+.car .rating span { color: var(--muted); font-weight: 500; }
+.car .actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; }
+.rent { background: var(--accent); color: var(--accent-fg); font-weight: 700; padding: 9px 18px; border-radius: 999px; }
+.fav { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: var(--chip); }
+.fav svg { width: 20px; height: 20px; color: var(--muted); }
+.fav[aria-pressed="true"] svg { color: #e0405a; }
+.total { font-size: 12px; color: var(--muted); font-weight: 600; }
+.empty { text-align: center; color: var(--muted); padding: 28px 12px; font-weight: 600; }
+.status { color: var(--muted); font-weight: 600; font-size: 14px; margin: 0; }
+
+/* bookings / settings */
+.booking { padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+.booking .row { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+.booking h3 { margin: 0; font-size: 17px; font-weight: 800; }
+.pill { background: var(--chip); color: var(--accent); font-weight: 700; font-size: 12px; padding: 4px 10px; border-radius: 999px; }
+.pill.good { color: var(--good); }
+.ghost { border: 1.5px solid var(--line); border-radius: 999px; padding: 8px 14px; font-weight: 700; color: var(--danger); align-self: flex-start; }
+.setting { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px; }
+.setting b { display: block; }
+.setting small { color: var(--muted); font-weight: 500; }
+.seg { display: inline-flex; background: var(--chip); border-radius: 999px; padding: 3px; }
+.seg button { padding: 7px 12px; border-radius: 999px; font-weight: 700; font-size: 13px; color: var(--muted); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); }
+h1.page { margin: 0; font-size: 26px; letter-spacing: -0.02em; font-weight: 800; }
+
+.pic.photo { padding: 0; overflow: hidden; }
+.pic.photo img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
+.sheet .pic.photo { padding: 0; }
+.lbl { font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: -6px; }
+.in { width: 100%; background: var(--app); border: 1.5px solid var(--line); border-radius: 12px; padding: 12px; font-size: 16px; font-weight: 600; }
+.pill.bad { color: var(--danger); }
+/* tab bar */
+.tabs { position: sticky; bottom: 0; z-index: 20; background: var(--surface); border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(4, 1fr); padding: 8px 6px 10px; }
+.tab { display: flex; flex-direction: column; align-items: center; gap: 3px; font-weight: 600; font-size: 13px; color: var(--muted); padding: 4px 2px; position: relative; }
+.tab svg { width: 28px; height: 28px; }
+.tab[aria-current="page"] { color: var(--accent); font-weight: 800; }
+.tab .dot { position: absolute; top: 0; right: calc(50% - 22px); min-width: 18px; height: 18px; border-radius: 9px; background: var(--accent); color: var(--accent-fg); font-size: 11px; font-weight: 800; display: grid; place-items: center; padding: 0 5px; }
+
+/* sheet */
+.scrim { position: fixed; inset: 0; background: rgba(5,12,30,.55); z-index: 40; display: flex; align-items: flex-end; justify-content: center; }
+.sheet { width: 100%; max-width: 430px; background: var(--surface); border-radius: 22px 22px 0 0; padding: 18px 16px calc(18px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 12px; }
+.sheet h2 { margin: 0; font-size: 22px; font-weight: 800; }
+.sum { display: flex; justify-content: space-between; gap: 10px; font-weight: 600; color: var(--muted); }
+.sum b { color: var(--fg); }
+.sum.big { border-top: 1px solid var(--line); padding-top: 10px; font-size: 18px; }
+.sum.big b { color: var(--accent); font-size: 22px; }
+.sheet .pic { background: var(--chip); border-radius: 14px; padding: 8px 40px; }
+.sheet .pic svg { width: 100%; height: auto; }
+.cancel { padding: 10px; font-weight: 700; color: var(--muted); }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(90px + env(safe-area-inset-bottom, 0px)); background: var(--fg); color: var(--bg); padding: 10px 16px; border-radius: 999px; font-weight: 700; z-index: 60; max-width: calc(100% - 32px); }
+@media (prefers-reduced-motion: no-preference) {
+  .scrim { animation: fade .18s ease-out; }
+  .sheet { animation: up .22s ease-out; }
+  @keyframes fade { from { opacity: 0; } }
+  @keyframes up { from { transform: translateY(40px); } }
+}
+@media (max-width: 360px) { .car { grid-template-columns: 92px 1fr; } .banner h1 { font-size: 23px; } }
+
+/* marketplace additions */
+:root { --warn: #9a5b00; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --warn: #f5b546; } }
+:root[data-theme="dark"] { --warn: #f5b546; }
+button.avatar { border: 0; cursor: pointer; }
+.tabs { grid-template-columns: repeat(5, 1fr); padding-inline: 2px; }
+.tab { font-size: 11.5px; }
+.tab svg { width: 26px; height: 26px; }
+.tab .dot { right: calc(50% - 20px); }
+.sheet { max-height: 92vh; overflow-y: auto; }
+.sheet form, .formcard { display: flex; flex-direction: column; gap: 12px; }
+.formcard { padding: 16px; }
+select.in { appearance: none; -webkit-appearance: none; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.row2 > div { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.lbl { margin-bottom: 0; }
+.ghost { color: var(--fg); background: transparent; cursor: pointer; }
+.ghost.danger { color: var(--danger); border-color: var(--danger); }
+.ghost.wide { width: 100%; text-align: center; }
+.btns { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.sel { user-select: all; }
+.pill.warn { color: var(--warn); }
+.promo { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px; }
+.promo b { display: block; font-size: 16px; }
+.promo small { color: var(--muted); font-weight: 600; }
+.tog { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.tog input { width: 18px; height: 18px; accent-color: var(--accent); }
+.seg.wide { display: flex; }
+.seg.wide button { flex: 1; padding: 9px 12px; }
+.photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; }
+.ph { position: relative; border-radius: 10px; overflow: hidden; background: var(--chip); aspect-ratio: 4 / 3; border: 2px solid transparent; }
+.ph.cover { border-color: var(--accent); }
+.ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ph .tag { position: absolute; left: 6px; top: 6px; background: var(--accent); color: var(--accent-fg); font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; }
+.ph .tools { position: absolute; inset: auto 0 0 0; display: flex; gap: 4px; padding: 4px; background: linear-gradient(0deg, rgba(0,0,0,.6), transparent); }
+.ph .tools button { flex: 1; border: 0; border-radius: 6px; background: rgba(255,255,255,.92); color: #111; font-size: 11px; font-weight: 700; padding: 4px 2px; }
+.car .actions { flex-wrap: wrap; }
 </style>
+
 </head>
 <body>
-<div class="wrap">
-
-  <section id="login" class="card" hidden>
-    <div>
-      <h1>Rent<span>Drive</span> Admin</h1>
-      <p class="sub">Matrolane Proprietary Limited. Staff sign in.</p>
-    </div>
-    <form id="loginForm" style="display:flex;flex-direction:column;gap:12px">
-      <label class="f" for="email">Email<input id="email" type="email" autocomplete="username" required></label>
-      <label class="f" for="password">Password<input id="password" type="password" autocomplete="current-password" required></label>
-      <button class="btn" id="loginBtn" type="submit">Sign in</button>
-      <p class="msg err" id="loginMsg" role="alert" hidden></p>
-    </form>
-  </section>
-
-  <section id="dash" hidden>
-    <header class="bar">
-      <div>
-        <h1>Rent<span>Drive</span> Admin</h1>
-        <p class="sub" id="who"></p>
-      </div>
-      <button class="btn ghost" id="outBtn">Sign out</button>
-    </header>
-
-    <div class="tabs" role="tablist">
-      <button class="tabbtn" data-tab="approve" role="tab" aria-selected="true">To approve<span class="count" id="pendCount" hidden></span></button>
-      <button class="tabbtn" data-tab="cars" role="tab" aria-selected="false">All cars</button>
-      <button class="tabbtn" data-tab="bookings" role="tab" aria-selected="false">Bookings</button>
-      <button class="tabbtn" data-tab="users" role="tab" aria-selected="false">Users</button>
-    </div>
-    <div class="list" id="pane"></div>
-  </section>
-
-  <p class="msg err" id="fatal" role="alert" hidden></p>
-</div>
-
+<div class="phone" id="app"></div>
+<div id="layer"></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 (function () {
+  var I = {
+    pin: '<svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/></svg>',
+    cal: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/></svg>',
+    search: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>',
+    arrow: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+    star: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 2.8 2.8 6 6.5.8-4.8 4.5 1.3 6.5L12 17.4l-5.8 3.2 1.3-6.5L2.7 9.6l6.5-.8Z"/></svg>',
+    heart: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-8.5-5.2-8.5-11.3A4.7 4.7 0 0 1 12 7a4.7 4.7 0 0 1 8.5 2.7C20.5 15.800 12 21 12 21Z"/></svg>',
+    heartO: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20.500s-8-4.900-8-10.800A4.400 4.400 0 0 1 12 7.300a4.400 4.400 0 0 1 8 2.400c0 5.900-8 10.800-8 10.800Z"/></svg>',
+    user: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4.2"/><path d="M3.800 21c.6-4.400 4-6.600 8.200-6.600s7.600 2.200 8.200 6.600Z"/></svg>',
+    home: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.500 2.500 11h2.800v9.500h5v-6h3.400v6h5V11h2.800Z"/></svg>',
+    book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4.500" width="16" height="16" rx="3"/><path d="M8 3v3M16 3v3M8 11h8M8 15h5"/></svg>',
+    heartTab: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20.500s-8-4.900-8-10.800A4.400 4.400 0 0 1 12 7.300a4.400 4.400 0 0 1 8 2.400c0 5.900-8 10.800-8 10.800Z"/></svg>',
+    gear: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.400 13a7.600 7.600 0 0 0 0-2l2-1.600-2-3.400-2.400 1a7.500 7.500 0 0 0-1.700-1L14.900 3h-4l-.4 3a7.500 7.500 0 0 0-1.700 1l-2.400-1-2 3.400 2 1.600a7.600 7.600 0 0 0 0 2l-2 1.600 2 3.400 2.400-1c.5.400 1.100.7 1.700 1l.4 3h4l.4-3c.6-.3 1.200-.6 1.700-1l2.400 1 2-3.400ZM12.900 15.500a3.500 3.500 0 1 1 0-7 3.500 3.500 0 0 1 0 7Z"/></svg>'
+  };
+  var LOGO = '<svg viewBox="0 0 120 70" fill="currentColor" aria-hidden="true"><path d="M14 40 20 22q3-9 14-9h52q11 0 14 9l6 18q8 2 8 11v8q0 3-3 3h-8a10 10 0 0 1-20 0H39a10 10 0 0 1-20 0h-8q-3 0-3-3v-8q0-9 6-11Zm13-17-5 15h76l-5-15q-1-3-5-3H32q-4 0-5 3Z"/><circle cx="29" cy="47" r="5" fill="var(--app)"/><circle cx="91" cy="47" r="5" fill="var(--app)"/></svg>';
+
+  function carSVG(type, color) {
+    var body, glass, wheels = '<g><circle cx="52" cy="70" r="13" fill="#0a0f1c"/><circle cx="52" cy="70" r="6" fill="#aeb8cf"/><circle cx="150" cy="70" r="13" fill="#0a0f1c"/><circle cx="150" cy="70" r="6" fill="#aeb8cf"/></g>';
+    if (type === "suv") {
+      body = '<path d="M8 66 12 46 44 27h106l22 18 20 5 2 16v4H8Z" fill="' + color + '"/>';
+      glass = '<path d="M50 31h40v16H40Zm46 0h50l14 16H96Z" fill="var(--glass)"/>';
+    } else if (type === "lux") {
+      body = '<path d="M6 66q2-10 30-16l32-20q8-4 20-4h36q12 0 22 14l20 8q24 4 24 16v4H6Z" fill="' + color + '"/>';
+      glass = '<path d="M74 34h26v15H58Zm32 0h20q8 0 14 15h-34Z" fill="var(--glass)"/>';
+    } else if (type === "van") {
+      body = '<path d="M8 70V38q0-12 12-12h126q8 0 14 8l20 16 12 4v16Z" fill="' + color + '"/>';
+      glass = '<path d="M20 32h28v16H20Zm34 0h28v16H54Zm34 0h28v16H88Zm34 0h18l12 16h-30Z" fill="var(--glass)"/>';
+    } else {
+      body = '<path d="M8 66q2-10 28-15l22-21q6-4 14-4h50q10 0 18 10l18 14q24 3 24 14v6H8Z" fill="' + color + '"/>';
+      glass = '<path d="M62 33h30v16H48Zm36 0h20q6 0 12 16H98Z" fill="var(--glass)"/>';
+    }
+    return '<svg viewBox="0 0 200 90" role="img" aria-hidden="true"><ellipse cx="100" cy="84" rx="86" ry="4" fill="#000" opacity=".12"/>' + body + glass + '<rect x="2" y="57" width="10" height="5" rx="2" fill="#ffd966"/>' + wheels + '</svg>';
+  }
+  function outline(type) { return carSVG(type, "currentColor").replace(/var\(--glass\)/g, "var(--chip)"); }
+
+  /* ---------- config ---------- */
   var FIREBASE_CONFIG = {
     apiKey: "AIzaSyBB11MCIy6jaaVyAssl3PutSJbM7olpCOg",
     authDomain: "matrolane-rentdrive.firebaseapp.com",
@@ -111,136 +287,619 @@ input { background: var(--bg); border: 1.5px solid var(--line); border-radius: 1
     messagingSenderId: "864975588378",
     appId: "1:864975588378:web:5858e13ff73b5f6c9195a3"
   };
+  var CLOUD_NAME = "jfgrjd7e", UPLOAD_PRESET = "matrolane_cars";
+  var CATS = ["Economy", "SUV", "Luxury", "Van"];
+  var TYPE = { Economy: "sedan", SUV: "suv", Luxury: "lux", Van: "van" };
+  var PLACES = ["Gaborone", "Francistown", "Maun", "Kasane", "Palapye", "Lobatse"];
+  var FUELS = ["Petrol", "Diesel", "Hybrid", "Electric"];
+  var GEARS = ["Manual", "Automatic"];
+  var CARS = [];
 
+  /* ---------- helpers ---------- */
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
-  function say(el, text, kind) { el.textContent = text; el.className = "msg" + (kind ? " " + kind : ""); el.hidden = !text; }
-  function thumb(url, w) { return String(url).replace("/upload/", "/upload/w_" + w + ",q_auto,f_auto/"); }
-  function money(n) { return "P" + Number(n || 0).toLocaleString("en-US"); }
   function pad(n) { return (n < 10 ? "0" : "") + n; }
   function iso(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
-  function parseDay(s) { var p = s.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
-  function dayKeys(from, to) { var out = [], d = parseDay(from), end = parseDay(to); while (d < end) { out.push(iso(d)); d.setDate(d.getDate() + 1); } return out; }
-  function niceDay(s) { try { return parseDay(s).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }); } catch (e) { return s || ""; } }
-  function when(t) { return t && t.toDate ? t.toDate().toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : ""; }
-  function newest(a, b) { var x = a.createdAt && a.createdAt.seconds || 0, y = b.createdAt && b.createdAt.seconds || 0; return y - x; }
-
-  if (typeof firebase === "undefined") {
-    say($("fatal"), "Could not load Firebase. Check your internet connection and reload this page.", "err");
-    return;
+  function parse(s) { var p = s.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function fmt(s) { return parse(s).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }); }
+  function money(n) { return "P" + Number(n || 0).toLocaleString("en-US"); }
+  function thumb(url, w) { return String(url).replace("/upload/", "/upload/w_" + w + ",q_auto,f_auto/"); }
+  function docData(d) { var x = d.data(); x.id = d.id; return x; }
+  function sec(x) { return x.createdAt && x.createdAt.seconds != null ? x.createdAt.seconds : 9e12; }
+  function newest(a, b) { return sec(b) - sec(a); }
+  function dayKeys(from, to) {
+    var out = [], d = parse(from), end = parse(to);
+    while (d < end) { out.push(iso(d)); d.setDate(d.getDate() + 1); }
+    return out;
   }
-  firebase.initializeApp(FIREBASE_CONFIG);
-  var auth = firebase.auth(), db = firebase.firestore();
+  function opts(list, sel) { return list.map(function (x) { return '<option' + (x === sel ? " selected" : "") + '>' + esc(x) + '</option>'; }).join(""); }
 
-  var cars = [], bookings = [], users = [], usersById = {};
-  var tab = "approve", pending = null, unsubs = [];
-
-  function stop() { unsubs.forEach(function (u) { u(); }); unsubs = []; }
-  function watch(name, assign) {
-    unsubs.push(db.collection(name).onSnapshot(function (snap) {
-      assign(snap.docs.map(function (d) { var x = d.data(); x.id = d.id; return x; })); draw();
-    }, function (err) { say($("fatal"), "Could not load " + name + ": " + err.message + " (check the admin email in your Firestore rules)", "err"); }));
+  /* ---------- state ---------- */
+  var today = new Date(); today.setHours(0, 0, 0, 0);
+  var d1 = new Date(today); d1.setDate(d1.getDate() + 1);
+  var d2 = new Date(today); d2.setDate(d2.getDate() + 2);
+  var S = {
+    view: "home", place: "Gaborone", from: iso(d1), to: iso(d2), cat: null, searched: false, error: "",
+    favs: [], theme: "system", layer: null, sheet: null, form: null,
+    loading: true, loadError: "", busy: {}, busyStamp: "", saving: false,
+    authReady: false, user: null, profile: null, authMode: "signin", authNote: "", signingUp: false, pendingAction: null,
+    trips: [], requests: [], myCars: [], ownerTab: "cars", pendingDel: null, pendingCancel: null
+  };
+  try {
+    var saved = JSON.parse(localStorage.getItem("rentdrive2") || "null");
+    if (saved) { S.favs = saved.favs || []; S.theme = saved.theme || "system"; }
+  } catch (e) {}
+  function persist() { try { localStorage.setItem("rentdrive2", JSON.stringify({ favs: S.favs, theme: S.theme })); } catch (e) {} }
+  function applyTheme() {
+    var r = document.documentElement;
+    if (S.theme === "system") r.removeAttribute("data-theme"); else r.setAttribute("data-theme", S.theme);
   }
+  function days() { var n = Math.round((parse(S.to) - parse(S.from)) / 864e5); return n < 1 ? 1 : n; }
+  function find(id) { return CARS.filter(function (c) { return c.id === id; })[0]; }
+  function isFav(id) { return S.favs.indexOf(id) > -1; }
+  function ownerLabel(p) { return p.type === "company" && p.companyName ? p.companyName : p.name; }
+  function pendingRequests() { return S.requests.filter(function (b) { return b.status === "pending"; }).length; }
 
-  /* ---------- sign in ---------- */
-  auth.onAuthStateChanged(function (user) {
-    stop();
-    if (user) {
-      $("who").textContent = "Signed in as " + user.email;
-      $("login").hidden = true; $("dash").hidden = false; say($("fatal"), "");
-      watch("cars", function (a) { cars = a.sort(newest); });
-      watch("bookings", function (a) { bookings = a.sort(newest); });
-      watch("users", function (a) { users = a; usersById = {}; a.forEach(function (u) { usersById[u.id] = u; }); });
-    } else { $("dash").hidden = true; $("login").hidden = false; }
-  });
-  $("loginForm").addEventListener("submit", function (e) {
-    e.preventDefault(); $("loginBtn").disabled = true; say($("loginMsg"), "");
-    auth.signInWithEmailAndPassword($("email").value.trim(), $("password").value).catch(function (err) {
-      var bad = ["auth/invalid-credential", "auth/wrong-password", "auth/user-not-found", "auth/invalid-email"];
-      say($("loginMsg"), bad.indexOf(err.code) > -1 ? "Wrong email or password." : "Could not sign in: " + err.message, "err");
-    }).then(function () { $("loginBtn").disabled = false; });
-  });
-  $("outBtn").addEventListener("click", function () { auth.signOut(); });
+  /* ---------- firebase ---------- */
+  var fs = null, auth = null;
+  try { firebase.initializeApp(FIREBASE_CONFIG); fs = firebase.firestore(); auth = firebase.auth(); } catch (e) { fs = null; auth = null; }
+  function ts() { return firebase.firestore.FieldValue.serverTimestamp(); }
 
-  /* ---------- tabs ---------- */
-  document.querySelector(".tabs").addEventListener("click", function (e) {
-    var b = e.target.closest("button"); if (!b) return;
-    tab = b.dataset.tab; pending = null;
-    Array.prototype.forEach.call(document.querySelectorAll(".tabbtn"), function (x) { x.setAttribute("aria-selected", x === b); });
-    draw();
-  });
-
-  /* ---------- drawing ---------- */
-  var CAR_PILL = { pending: ["Waiting for approval", "warn"], approved: ["Live", ""], rejected: ["Not approved", "bad"] };
-  function ownerOf(id, fallback) {
-    var u = usersById[id]; if (!u) return esc(fallback || "Unknown owner");
-    return esc((u.type === "company" && u.companyName ? u.companyName + " (" + u.name + ")" : u.name) + " · " + u.phone + " · " + u.email);
+  /* ---------- pieces ---------- */
+  var ICON = {
+    cars: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 15 1.6-5.100A2 2 0 0 1 8.500 8.500h7a2 2 0 0 1 1.900 1.400L19 15"/><rect x="3" y="15" width="18" height="5" rx="1.800"/><path d="M7 17.500h.01M17 17.500h.01"/></svg>',
+    me: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.500 4.400-6.500 8-6.500s7 2 8 6.500"/></svg>'
+  };
+  function pic(c) {
+    if (c.photos && c.photos.length) return '<div class="pic photo"><img src="' + esc(thumb(c.photos[0], 600)) + '" alt="' + esc(c.name) + '" loading="lazy"></div>';
+    return '<div class="pic">' + carSVG(TYPE[c.cat] || "sedan", c.color || "#e8edf7") + '</div>';
   }
-  function carRow(c) {
-    var img = c.photos && c.photos[0] ? '<img src="' + esc(thumb(c.photos[0], 300)) + '" alt="">' : "No photo";
-    var st = CAR_PILL[c.status] || ["Old test car", "grey"];
-    var acts = "";
-    if (pending === "car:" + c.id) acts = '<button class="btn danger small" data-rm-yes="' + c.id + '">Yes, delete</button><button class="btn ghost small" data-no="1">Keep</button>';
-    else {
-      if (c.status === "pending" || c.status === "rejected") acts += '<button class="btn small" data-approve="' + c.id + '">Approve</button>';
-      if (c.status === "pending") acts += '<button class="btn ghost small" data-reject="' + c.id + '">Reject</button>';
-      if (c.status === "approved") acts += '<button class="btn ghost small" data-reject="' + c.id + '">Take down</button>';
-      acts += '<button class="btn danger small" data-rm="' + c.id + '">Delete</button>';
+  function carCard(c) {
+    var n = days();
+    var total = S.searched ? '<div class="total">' + n + (n > 1 ? " days" : " day") + " · " + money(c.rate * n) + " total</div>" : "";
+    var mine = S.user && c.ownerId === S.user.uid;
+    return '<article class="card car">' + pic(c) + '<div class="info">' +
+      '<div class="row"><h3>' + esc(c.name) + '</h3></div>' +
+      '<div class="meta">' + esc([c.cat, c.seats + " Seats", c.trans].filter(Boolean).join(" • ")) + '</div>' +
+      '<div class="meta">' + esc(c.city || "") + (c.city ? " · " : "") + 'Listed by ' + esc(c.ownerName || "owner") + '</div>' +
+      '<div class="row" style="align-items:center"><div><span class="rate">' + money(c.rate) + '<small>/day</small></span>' + total + '</div></div>' +
+      '<div class="actions">' + (mine ? '<span class="pill">Your car</span>' : '<button class="rent" data-rent="' + c.id + '">Rent Now</button>') +
+      '<button class="fav" data-fav="' + c.id + '" aria-pressed="' + isFav(c.id) + '" aria-label="Favourite ' + esc(c.name) + '">' + (isFav(c.id) ? I.heart : I.heartO) + '</button></div></div></article>';
+  }
+  function list(cars) {
+    if (S.loading) return '<div class="empty">Loading cars…</div>';
+    if (S.loadError) return '<div class="empty">' + S.loadError + '<br><button class="rent" data-reload style="margin-top:12px">Try again</button></div>';
+    if (!cars.length) return '<div class="empty">No cars available for these dates. Try other dates or a different category.</div>';
+    return '<div class="cars">' + cars.map(carCard).join("") + '</div>';
+  }
+  function visible() {
+    return CARS.filter(function (c) {
+      return (!S.cat || c.cat === S.cat) && !S.busy[c.id] && (!S.searched || !c.city || c.city === S.place);
+    });
+  }
+  function signInPrompt(text) {
+    if (!S.authReady) return '<div class="empty">Loading…</div>';
+    return '<div class="card empty"><p style="margin:0 0 14px;font-weight:700;color:var(--fg)">' + esc(text) + '</p>' +
+      '<button class="primary" data-auth="signin">Sign in</button>' +
+      '<button class="cancel" data-auth="signup" style="width:100%">Create an account</button></div>';
+  }
+  var STATUS = {
+    pending: ["Pending", "warn"], confirmed: ["Confirmed", "good"], declined: ["Declined", "bad"], cancelled: ["Cancelled", "bad"]
+  };
+  var HERO_PLACEHOLDER = "data:image/jpeg;base64,";
+  var heroId = null;
+  function heroCar() {
+    var withPhoto = CARS.filter(function (c) { return c.photos && c.photos.length; });
+    if (!withPhoto.length) { heroId = null; return null; }
+    var cur = withPhoto.filter(function (c) { return c.id === heroId; })[0];
+    if (!cur) { cur = withPhoto[Math.floor(Math.random() * withPhoto.length)]; heroId = cur.id; }
+    return cur;
+  }
+  function banner() {
+    var c = heroCar();
+    var img = c ? thumb(c.photos[0], 900) : HERO_PLACEHOLDER;
+    var alt = c ? c.name : "Toyota Camry";
+    var chip = c && !(S.user && c.ownerId === S.user.uid)
+      ? '<button class="carchip" data-rent="' + c.id + '"><div><b>' + esc(c.name) + '</b><small>' + esc([c.cat, c.city].filter(Boolean).join(" · ")) + '</small></div><span>' + money(c.rate) + ' / day</span></button>' : '';
+    return '<section class="banner photo"><img class="bg" src="' + esc(img) + '" alt="' + esc(alt) + '">' +
+      '<h1>Rent the Perfect Car Today!</h1><p>Fast. Easy. Affordable.</p>' +
+      '<button class="cta white" data-go="search">Book Now ' + I.arrow + '</button>' + chip + '</section>';
+  }
+  function pill(st) { var s = STATUS[st] || [st, ""]; return '<span class="pill ' + s[1] + '">' + esc(s[0]) + '</span>'; }
+
+  /* ---------- views ---------- */
+  function home() {
+    var places = PLACES.map(function (p) { return '<option' + (p === S.place ? " selected" : "") + '>' + p + '</option>'; }).join("");
+    var cats = CATS.map(function (c) {
+      return '<button class="cat" data-cat="' + c + '" aria-pressed="' + (S.cat === c) + '">' + outline(TYPE[c]) + c + '</button>';
+    }).join("");
+    var head = S.searched ? "Available in " + esc(S.place) : "Popular Cars";
+    var n = visible().length;
+    var status = S.searched ? '<p class="status">' + fmt(S.from) + ' to ' + fmt(S.to) + ' · ' + n + (n === 1 ? " car" : " cars") + (S.cat ? ' in ' + S.cat : '') + '</p>' : '';
+    return '<div class="top"><div class="brand">' + LOGO + '<div><b>Rent<span>Drive</span></b><small>Drive More. Pay Less.</small></div></div>' +
+      '<button class="avatar" data-view="account" aria-label="Account">' + I.user + '</button></div>' +
+      banner() +
+      '<section class="card search" id="search">' +
+      '<div class="field">' + I.pin + '<div class="grow"><label for="place">Pick-Up Location</label><select id="place">' + places + '</select></div></div>' +
+      '<div class="rule"></div>' +
+      '<div class="dates"><div class="field">' + I.cal + '<div class="grow"><label for="from">Pick-Up Date</label><input type="date" id="from" min="' + iso(today) + '" value="' + S.from + '"></div></div>' +
+      '<div class="field">' + I.cal + '<div class="grow"><label for="to">Drop-Off Date</label><input type="date" id="to" min="' + S.from + '" value="' + S.to + '"></div></div></div>' +
+      (S.error ? '<p class="error" role="alert">' + S.error + '</p>' : '') +
+      '<button class="primary" data-search>' + I.search + 'Search Cars</button></section>' +
+      '<section class="card promo"><div><b>Own a car?</b><small>List it for free and earn when it is rented.</small></div><button class="rent" data-listcar>List your car</button></section>' +
+      '<div class="sec-head"><h2>Car Categories</h2><button class="link" data-cat="">' + (S.cat ? "Clear" : "See All") + ' ' + I.arrow + '</button></div>' +
+      '<div class="cats">' + cats + '</div>' +
+      '<div class="sec-head" id="results"><h2>' + head + '</h2></div>' + status + list(visible());
+  }
+  function tripCard(b) {
+    var ask = S.pendingCancel === b.id;
+    var can = b.status === "pending" || b.status === "confirmed";
+    var note = b.status === "pending" ? "Waiting for the owner to confirm."
+      : b.status === "confirmed" ? "Confirmed. Call the owner to arrange pick-up."
+      : b.status === "declined" ? "The owner could not accept this request." : "This booking was cancelled.";
+    return '<article class="card booking"><div class="row"><h3>' + esc(b.carName) + '</h3>' + pill(b.status) + '</div>' +
+      '<div class="sum"><span>Pick-up</span><b>' + esc(b.place) + ' · ' + fmt(b.from) + '</b></div>' +
+      '<div class="sum"><span>Drop-off</span><b>' + fmt(b.to) + '</b></div>' +
+      '<div class="sum"><span>' + b.days + (b.days > 1 ? " days" : " day") + '</span><b>' + money(b.total) + '</b></div>' +
+      (b.status === "confirmed" && b.ownerPhone ? '<div class="sum"><span>Owner phone</span><b class="sel">' + esc(b.ownerPhone) + '</b></div>' : '') +
+      '<p class="status">' + note + '</p>' +
+      (can ? (ask ? '<div class="btns"><button class="ghost danger" data-yes-renter="' + b.id + '">Yes, cancel</button><button class="ghost" data-keep>Keep</button></div>'
+        : '<button class="ghost" data-ask="' + b.id + '">Cancel booking</button>') : '') + '</article>';
+  }
+  function trips() {
+    if (!S.user) return '<h1 class="page">My trips</h1>' + signInPrompt("Sign in to see your bookings.");
+    return '<h1 class="page">My trips</h1>' + (S.trips.length ? S.trips.map(tripCard).join("") : '<div class="empty">No trips yet. Pick a car on Home and tap Rent Now.</div>');
+  }
+  function reqCard(b) {
+    var ask = S.pendingCancel === b.id, acts = "";
+    if (ask) acts = '<div class="btns"><button class="ghost danger" data-yes-owner="' + b.id + '">Yes, ' + (b.status === "pending" ? "decline" : "cancel") + '</button><button class="ghost" data-keep>Keep</button></div>';
+    else if (b.status === "pending") acts = '<div class="btns"><button class="rent" data-accept="' + b.id + '">Confirm</button><button class="ghost" data-ask="' + b.id + '">Decline</button></div>';
+    else if (b.status === "confirmed") acts = '<button class="ghost" data-ask="' + b.id + '">Cancel booking</button>';
+    return '<article class="card booking"><div class="row"><h3>' + esc(b.carName) + '</h3>' + pill(b.status) + '</div>' +
+      '<div class="sum"><span>Renter</span><b class="sel">' + esc(b.renterName) + ' · ' + esc(b.renterPhone) + '</b></div>' +
+      '<div class="sum"><span>Dates</span><b>' + fmt(b.from) + ' to ' + fmt(b.to) + '</b></div>' +
+      '<div class="sum"><span>' + b.days + (b.days > 1 ? " days" : " day") + '</span><b>' + money(b.total) + '</b></div>' + acts + '</article>';
+  }
+  var CAR_STATUS = { pending: ["Waiting for approval", "warn"], approved: ["Live", "good"], rejected: ["Not approved", "bad"] };
+  function myCarCard(c) {
+    var st = CAR_STATUS[c.status] || [c.status, ""];
+    if (c.status === "approved" && !c.available) st = ["Hidden", ""];
+    var ask = S.pendingDel === c.id;
+    return '<article class="card car">' + pic(c) + '<div class="info">' +
+      '<div class="row"><h3>' + esc(c.name) + '</h3></div>' +
+      '<div class="meta">' + esc([c.cat, c.seats + " Seats", c.city].filter(Boolean).join(" • ")) + '</div>' +
+      '<div class="row" style="align-items:center"><span class="rate">' + money(c.rate) + '<small>/day</small></span><span class="pill ' + st[1] + '">' + esc(st[0]) + '</span></div>' +
+      (c.status === "rejected" ? '<div class="meta">Edit the car and save to send it for review again.</div>' : '') +
+      (c.status === "approved" ? '<label class="tog"><input type="checkbox" data-avail="' + c.id + '"' + (c.available ? " checked" : "") + '> Available to rent</label>' : '') +
+      '<div class="actions">' + (ask ? '<button class="ghost danger" data-del-yes="' + c.id + '">Yes, delete</button><button class="ghost" data-keep>Keep</button>'
+        : '<button class="rent" data-edit="' + c.id + '">Edit</button><button class="ghost" data-del="' + c.id + '">Delete</button>') + '</div></div></article>';
+  }
+  function owner() {
+    if (!S.user) return '<h1 class="page">My cars</h1>' + signInPrompt("Sign in to list your car and manage requests.");
+    var pr = pendingRequests();
+    var body = S.ownerTab === "cars"
+      ? '<button class="primary" data-addcar>Add a car</button>' + (S.myCars.length ? '<div class="cars">' + S.myCars.map(myCarCard).join("") + '</div>' : '<div class="empty">You have not listed a car yet. Add your first one and we will review it.</div>')
+      : (S.requests.length ? S.requests.map(reqCard).join("") : '<div class="empty">No booking requests yet.</div>');
+    return '<h1 class="page">My cars</h1><div class="seg wide"><button data-otab="cars" aria-pressed="' + (S.ownerTab === "cars") + '">My cars</button>' +
+      '<button data-otab="requests" aria-pressed="' + (S.ownerTab === "requests") + '">Requests' + (pr ? ' (' + pr + ')' : '') + '</button></div>' + body;
+  }
+  function favourites() {
+    var cars = CARS.filter(function (c) { return isFav(c.id); });
+    return '<h1 class="page">Saved cars</h1>' + (cars.length ? '<div class="cars">' + cars.map(carCard).join("") + '</div>' : '<div class="empty">Tap the heart on a car to save it here.</div>');
+  }
+  function account() {
+    function seg(v, l) { return '<button data-theme="' + v + '" aria-pressed="' + (S.theme === v) + '">' + l + '</button>'; }
+    var themeCard = '<div class="card setting"><div><b>Appearance</b><small>Follow your device or pick one</small></div><div class="seg">' + seg("system", "Auto") + seg("light", "Light") + seg("dark", "Dark") + '</div></div>';
+    if (!S.user) return '<h1 class="page">Account</h1>' + signInPrompt("Sign in or create an account to book and list cars.") + themeCard;
+    var p = S.profile;
+    var form = '<form class="card formcard" id="profileForm" novalidate>' +
+      '<h2 style="margin:0;font-size:18px">' + (p ? "Your details" : "Complete your profile") + '</h2>' +
+      (p ? '' : '<p class="status">We need your name and phone number before you can book or list a car.</p>') +
+      '<p class="status">' + esc(S.user.email) + '</p>' +
+      '<label class="lbl" for="ptype">Account type</label><select class="in" id="ptype">' + '<option value="individual"' + (p && p.type === "company" ? "" : " selected") + '>Individual</option><option value="company"' + (p && p.type === "company" ? " selected" : "") + '>Company</option></select>' +
+      '<div id="pcompwrap"' + (p && p.type === "company" ? "" : " hidden") + '><label class="lbl" for="pcompany">Company name</label><input class="in" id="pcompany" value="' + esc(p ? p.companyName : "") + '"></div>' +
+      '<label class="lbl" for="pname">Your name</label><input class="in" id="pname" autocomplete="name" value="' + esc(p ? p.name : "") + '">' +
+      '<label class="lbl" for="pphone">Phone number</label><input class="in" id="pphone" type="tel" inputmode="tel" autocomplete="tel" value="' + esc(p ? p.phone : "") + '">' +
+      '<p class="error" id="profileErr" role="alert" hidden></p>' +
+      '<button class="primary" type="submit">Save</button></form>';
+    return '<h1 class="page">Account</h1>' + form + themeCard + '<button class="ghost wide" data-signout>Sign out</button>';
+  }
+  function tabs() {
+    function t(v, ic, l, badge) {
+      return '<button class="tab" data-view="' + v + '"' + (S.view === v ? ' aria-current="page"' : '') + '>' + (badge ? '<span class="dot">' + badge + '</span>' : '') + ic + l + '</button>';
     }
-    var more = (c.photos || []).slice(1, 6).map(function (u) { return '<img src="' + esc(thumb(u, 200)) + '" alt="">'; }).join("");
-    return '<article class="row"><div class="thumb">' + img + '</div><div style="min-width:0">' +
-      '<h3>' + esc(c.name) + ' <span class="pill ' + st[1] + '">' + esc(st[0]) + '</span></h3>' +
-      '<div class="meta">' + esc([c.cat, (c.seats || "?") + " seats", c.fuel, c.transmission, c.city].filter(Boolean).join(" • ")) + '</div>' +
-      '<div><span class="price">' + money(c.rate) + '/day</span></div>' +
-      '<div class="meta">Owner: ' + ownerOf(c.ownerId, c.ownerName) + '</div>' +
-      (more ? '<div class="thumbs">' + more + '</div>' : '') + '</div><div class="acts">' + acts + '</div></article>';
+    return '<nav class="tabs" aria-label="Main">' + t("home", I.home, "Home") + t("trips", I.book, "Trips") + t("owner", ICON.cars, "My cars", pendingRequests()) + t("favs", I.heartTab, "Saved") + t("account", ICON.me, "Account") + '</nav>';
   }
-  function bookingRow(b) {
-    var st = { pending: "warn", confirmed: "", declined: "bad", cancelled: "bad" }[b.status];
-    var acts = "";
-    if (pending === "bk:" + b.id) acts = '<button class="btn danger small" data-bk-yes="' + b.id + '">Yes, cancel booking</button><button class="btn ghost small" data-no="1">Keep</button>';
-    else if (b.status === "pending" || b.status === "confirmed") acts = '<button class="btn danger small" data-bk="' + b.id + '">Cancel booking</button>';
-    return '<article class="bk"><div style="min-width:0"><h3>' + esc(b.carName) + ' <span class="pill ' + (st == null ? "grey" : st) + '">' + esc(b.status || "old") + '</span></h3>' +
-      '<div class="meta">' + niceDay(b.from) + ' to ' + niceDay(b.to) + ' · ' + (b.days || "?") + ' day(s) · <b>' + money(b.total) + '</b></div>' +
-      '<div class="who">Renter: ' + esc(b.renterName || b.name) + ' · ' + esc(b.renterPhone || b.phone) + '</div>' +
-      (b.ownerId ? '<div class="meta">Owner: ' + ownerOf(b.ownerId) + '</div>' : '') +
-      (when(b.createdAt) ? '<div class="meta">Requested ' + esc(when(b.createdAt)) + '</div>' : '') + '</div><div class="acts">' + acts + '</div></article>';
-  }
-  function userRow(u) {
-    var mine = cars.filter(function (c) { return c.ownerId === u.id; }).length;
-    return '<article class="bk"><div><h3>' + esc(u.type === "company" && u.companyName ? u.companyName : u.name) +
-      ' <span class="pill grey">' + esc(u.type) + '</span></h3><div class="who">' + esc(u.name) + ' · ' + esc(u.phone) + '</div>' +
-      '<div class="meta">' + esc(u.email) + ' · ' + mine + (mine === 1 ? " car" : " cars") + '</div></div></article>';
-  }
-  function draw() {
-    var wait = cars.filter(function (c) { return c.status === "pending"; });
-    $("pendCount").textContent = wait.length; $("pendCount").hidden = !wait.length;
-    var html;
-    if (tab === "approve") html = wait.length ? wait.map(carRow).join("") : '<div class="card empty">Nothing waiting. New listings appear here for approval.</div>';
-    else if (tab === "cars") html = cars.length ? cars.map(carRow).join("") : '<div class="card empty">No cars yet.</div>';
-    else if (tab === "bookings") html = bookings.length ? bookings.map(bookingRow).join("") : '<div class="card empty">No bookings yet.</div>';
-    else html = users.length ? users.map(userRow).join("") : '<div class="card empty">No users yet.</div>';
-    $("pane").innerHTML = html;
+  function updateTabs() { var n = document.querySelector(".tabs"); if (n) n.outerHTML = tabs(); }
+  function render(keepScroll) {
+    var y = window.scrollY;
+    var v = S.view === "home" ? home() : S.view === "trips" ? trips() : S.view === "owner" ? owner() : S.view === "favs" ? favourites() : account();
+    $("app").innerHTML = '<main>' + v + '</main>' + tabs();
+    if (keepScroll) window.scrollTo(0, y); else window.scrollTo(0, 0);
   }
 
-  /* ---------- actions ---------- */
-  function fail(prefix) { return function (err) { say($("fatal"), prefix + err.message, "err"); }; }
-  $("pane").addEventListener("click", function (e) {
-    var t = e.target.closest("button"); if (!t) return; var d = t.dataset;
-    if (d.approve) db.collection("cars").doc(d.approve).update({ status: "approved" }).catch(fail("Could not approve: "));
-    else if (d.reject) db.collection("cars").doc(d.reject).update({ status: "rejected" }).catch(fail("Could not update: "));
-    else if (d.rm) { pending = "car:" + d.rm; draw(); }
-    else if (d.rmYes) { pending = null; db.collection("cars").doc(d.rmYes).delete().catch(fail("Could not delete: ")); }
-    else if (d.bk) { pending = "bk:" + d.bk; draw(); }
-    else if (d.no) { pending = null; draw(); }
-    else if (d.bkYes) {
-      var b = bookings.filter(function (x) { return x.id === d.bkYes; })[0]; pending = null; if (!b) return;
-      var batch = db.batch();
-      batch.update(db.collection("bookings").doc(b.id), { status: "cancelled" });
-      if (b.carId && b.from && b.to) dayKeys(b.from, b.to).forEach(function (k) { batch.delete(db.collection("busy").doc(b.carId + "_" + k)); });
-      batch.commit().catch(fail("Could not cancel: "));
+  /* ---------- sheets ---------- */
+  function bookSheet() {
+    var c = find(S.sheet), n = days();
+    return '<div class="sheet" role="dialog" aria-modal="true" aria-label="Confirm booking"><h2>' + esc(c.name) + '</h2>' + pic(c) +
+      '<div class="sum"><span>Pick-up</span><b>' + esc(S.place) + ' · ' + fmt(S.from) + '</b></div>' +
+      '<div class="sum"><span>Drop-off</span><b>' + fmt(S.to) + '</b></div>' +
+      '<div class="sum"><span>' + money(c.rate) + ' × ' + n + (n > 1 ? " days" : " day") + '</span><b>' + money(c.rate * n) + '</b></div>' +
+      '<div class="sum big"><span>Total</span><b>' + money(c.rate * n) + '</b></div>' +
+      '<p class="status">Booking as ' + esc(S.profile.name) + ' · ' + esc(S.profile.phone) + '. The owner will confirm your request and you will see their phone number once they do. Payment is arranged with the owner for now.</p>' +
+      '<p class="error" id="sheetErr" role="alert" hidden></p>' +
+      '<button class="primary" data-confirm>Send booking request</button><button class="cancel" data-close>Not now</button></div>';
+  }
+  function authSheet() {
+    var up = S.authMode === "signup";
+    return '<div class="sheet" role="dialog" aria-modal="true" aria-label="Account"><h2>' + (up ? "Create your account" : "Sign in") + '</h2>' +
+      (S.authNote ? '<p class="status">' + esc(S.authNote) + '</p>' : '') +
+      '<form id="authForm" novalidate>' +
+      (up ? '<label class="lbl" for="atype">Account type</label><select class="in" id="atype"><option value="individual">Individual</option><option value="company">Company</option></select>' +
+        '<div id="acompwrap" hidden><label class="lbl" for="acompany">Company name</label><input class="in" id="acompany" autocomplete="organization"></div>' +
+        '<label class="lbl" for="aname">Your name</label><input class="in" id="aname" autocomplete="name" placeholder="Full name">' +
+        '<label class="lbl" for="aphone">Phone number</label><input class="in" id="aphone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+267 71 234 567">' : '') +
+      '<label class="lbl" for="aemail">Email</label><input class="in" id="aemail" type="email" autocomplete="username" inputmode="email">' +
+      '<label class="lbl" for="apass">Password</label><input class="in" id="apass" type="password" autocomplete="' + (up ? "new-password" : "current-password") + '" placeholder="At least 6 characters">' +
+      '<p class="error" id="authErr" role="alert" hidden></p><p class="status" id="authOk" hidden></p>' +
+      '<button class="primary" type="submit" id="authBtn">' + (up ? "Create account" : "Sign in") + '</button></form>' +
+      (up ? '' : '<button class="cancel" data-forgot>Forgot password?</button>') +
+      '<button class="cancel" data-auth="' + (up ? "signin" : "signup") + '">' + (up ? "I already have an account" : "New here? Create an account") + '</button>' +
+      '<button class="cancel" data-close>Close</button></div>';
+  }
+  function formPhotos() {
+    var f = S.form; if (!f) return "";
+    return f.photos.map(function (p, i) {
+      var src = p.url ? thumb(p.url, 300) : p.preview;
+      return '<div class="ph' + (i === 0 ? " cover" : "") + '"><img src="' + esc(src) + '" alt="">' + (i === 0 ? '<span class="tag">Cover</span>' : "") +
+        '<div class="tools">' + (i > 0 ? '<button type="button" data-cover="' + i + '">Make cover</button>' : "") + '<button type="button" data-rm="' + i + '">Remove</button></div></div>';
+    }).join("");
+  }
+  function carSheet() {
+    var f = S.form, c = f.car || {};
+    return '<div class="sheet" role="dialog" aria-modal="true" aria-label="Car details"><h2>' + (f.id ? "Edit car" : "Add a car") + '</h2>' +
+      '<form id="carForm" novalidate>' +
+      '<label class="lbl" for="cname">Car name</label><input class="in" id="cname" placeholder="Toyota Corolla 2022" value="' + esc(c.name || "") + '">' +
+      '<div class="row2"><div><label class="lbl" for="ccat">Category</label><select class="in" id="ccat">' + opts(CATS, c.cat) + '</select></div>' +
+      '<div><label class="lbl" for="cseats">Seats</label><input class="in" id="cseats" type="number" min="1" max="30" value="' + esc(c.seats || 5) + '"></div></div>' +
+      '<div class="row2"><div><label class="lbl" for="crate">Price per day (Pula)</label><input class="in" id="crate" type="number" min="1" step="10" value="' + esc(c.rate || "") + '"></div>' +
+      '<div><label class="lbl" for="ccity">City</label><select class="in" id="ccity">' + opts(PLACES, c.city) + '</select></div></div>' +
+      '<div class="row2"><div><label class="lbl" for="cfuel">Fuel</label><select class="in" id="cfuel">' + opts(FUELS, c.fuel) + '</select></div>' +
+      '<div><label class="lbl" for="cgear">Transmission</label><select class="in" id="cgear">' + opts(GEARS, c.transmission) + '</select></div></div>' +
+      '<label class="lbl" for="cfiles">Photos (the first is the cover, up to 8)</label><input class="in" id="cfiles" type="file" accept="image/*" multiple>' +
+      '<div class="photos" id="cphotos">' + formPhotos() + '</div>' +
+      '<p class="status">New and edited cars are reviewed by Matrolane before they go live.</p>' +
+      '<p class="error" id="carErr" role="alert" hidden></p><p class="status" id="carMsg" hidden></p>' +
+      '<button class="primary" type="submit" id="carBtn">' + (f.id ? "Save and send for review" : "Submit for review") + '</button></form>' +
+      '<button class="cancel" data-close>Cancel</button></div>';
+  }
+  function showLayer(name) {
+    S.layer = name;
+    var html = name === "book" ? bookSheet() : name === "auth" ? authSheet() : carSheet();
+    $("layer").innerHTML = '<div class="scrim" data-scrim>' + html + '</div>';
+    var f = $("layer").querySelector("input, select, button.primary"); if (f && name !== "book") f.focus();
+  }
+  function closeLayer() {
+    S.layer = null; S.sheet = null;
+    if (S.form) S.form.photos.forEach(function (p) { if (p.preview) URL.revokeObjectURL(p.preview); });
+    S.form = null; $("layer").innerHTML = "";
+  }
+  function toast(msg) {
+    var t = document.createElement("div"); t.className = "toast"; t.setAttribute("role", "status"); t.textContent = msg;
+    document.body.appendChild(t); setTimeout(function () { t.remove(); }, 2600);
+  }
+  function setErr(id, text) { var e = $(id); if (e) { e.textContent = text; e.hidden = !text; } }
+
+  /* ---------- cars and availability ---------- */
+  function loadCars() {
+    S.loading = true; S.loadError = ""; render(true);
+    if (!fs) { S.loading = false; S.loadError = "Could not load cars. Check your internet connection."; render(true); return; }
+    fs.collection("cars").where("status", "==", "approved").where("available", "==", true).get().then(function (snap) {
+      CARS = snap.docs.map(function (d) {
+        var x = d.data();
+        return { id: d.id, name: x.name || "Car", cat: x.cat || "Economy", seats: x.seats || 5, rate: x.rate || 0, color: "#e8edf7",
+          photos: x.photos || [], trans: x.transmission || "", city: x.city || "", ownerId: x.ownerId, ownerName: x.ownerName };
+      }).sort(function (a, b) { return a.name.localeCompare(b.name); });
+      S.favs = S.favs.filter(function (id) { return !!find(id); });
+      S.loading = false; render(true); refreshBusy();
+    }).catch(function () {
+      S.loading = false; S.loadError = "Could not load cars. Check your internet connection."; render(true);
+    });
+  }
+  function refreshBusy() {
+    var keys = dayKeys(S.from, S.to); if (!fs || !keys.length) return;
+    var first = keys[0], last = keys[keys.length - 1], stamp = first + "|" + last;
+    S.busyStamp = stamp;
+    fs.collection("busy").where("day", ">=", first).where("day", "<=", last).get().then(function (snap) {
+      if (S.busyStamp !== stamp) return;
+      var m = {}; snap.forEach(function (d) { m[d.data().carId] = true; });
+      S.busy = m; if (S.view === "home") render(true);
+    }).catch(function () {});
+  }
+
+  /* ---------- account ---------- */
+  var unsubs = [];
+  function stopListening() { unsubs.forEach(function (u) { try { u(); } catch (e) {} }); unsubs = []; }
+  function listen() {
+    stopListening(); var uid = S.user.uid;
+    unsubs.push(fs.collection("bookings").where("renterId", "==", uid).onSnapshot(function (snap) {
+      S.trips = snap.docs.map(docData).sort(newest); if (S.view === "trips") render(true);
+    }, function () {}));
+    unsubs.push(fs.collection("bookings").where("ownerId", "==", uid).onSnapshot(function (snap) {
+      S.requests = snap.docs.map(docData).sort(newest); updateTabs(); if (S.view === "owner") render(true);
+    }, function () {}));
+    unsubs.push(fs.collection("cars").where("ownerId", "==", uid).onSnapshot(function (snap) {
+      S.myCars = snap.docs.map(docData).sort(newest); if (S.view === "owner") render(true);
+    }, function () {}));
+  }
+  function loadProfile() {
+    var u = (auth && auth.currentUser) || S.user; if (!u) return Promise.resolve();
+    return fs.collection("users").doc(u.uid).get().then(function (d) {
+      S.profile = d.exists ? d.data() : null; updateTabs(); render(true);
+    }).catch(function () {});
+  }
+  if (auth) {
+    auth.onAuthStateChanged(function (u) {
+      S.user = u; S.authReady = true;
+      if (!u) { stopListening(); S.profile = null; S.trips = []; S.requests = []; S.myCars = []; updateTabs(); render(true); return; }
+      listen();
+      if (!S.signingUp) loadProfile(); else render(true);
+    });
+  } else { S.authReady = true; }
+
+  function authMsg(e) {
+    var c = e && e.code;
+    if (c === "auth/email-already-in-use") return "That email already has an account. Try signing in.";
+    if (c === "auth/invalid-credential" || c === "auth/wrong-password" || c === "auth/user-not-found") return "Wrong email or password.";
+    if (c === "auth/invalid-email") return "That email address does not look right.";
+    if (c === "auth/weak-password") return "Choose a password with at least 6 characters.";
+    if (c === "auth/network-request-failed") return "No internet connection. Please try again.";
+    if (c === "auth/too-many-requests") return "Too many attempts. Wait a few minutes and try again.";
+    return "Something went wrong. Please try again.";
+  }
+  function afterAuth() {
+    var next = S.pendingAction; S.pendingAction = null;
+    if (next) next(); else render(true);
+  }
+  function submitAuth() {
+    if (!auth) return setErr("authErr", "No internet connection. Please try again.");
+    var up = S.authMode === "signup", btn = $("authBtn");
+    var email = $("aemail").value.trim(), pw = $("apass").value;
+    if (!/^\S+@\S+\.\S+$/.test(email)) return setErr("authErr", "Enter a valid email address.");
+    if (pw.length < 6) return setErr("authErr", "Password must be at least 6 characters.");
+    function reset() { btn.disabled = false; btn.textContent = up ? "Create account" : "Sign in"; }
+    setErr("authErr", ""); btn.disabled = true; btn.textContent = "Please wait…";
+    if (!up) {
+      auth.signInWithEmailAndPassword(email, pw).then(function (cred) { S.user = cred.user; return loadProfile(); }).then(function () {
+        closeLayer(); toast("Signed in"); afterAuth();
+      }).catch(function (e) { reset(); setErr("authErr", authMsg(e)); });
+      return;
+    }
+    var type = $("atype").value, name = $("aname").value.trim(), phone = $("aphone").value.trim(), company = $("acompany").value.trim();
+    if (name.length < 2) { reset(); return setErr("authErr", "Please enter your name."); }
+    if (phone.replace(/\D/g, "").length < 7) { reset(); return setErr("authErr", "Please enter a valid phone number."); }
+    if (type === "company" && company.length < 2) { reset(); return setErr("authErr", "Please enter your company name."); }
+    S.signingUp = true;
+    auth.createUserWithEmailAndPassword(email, pw).then(function (cred) {
+      var prof = { name: name, phone: phone, type: type, companyName: type === "company" ? company : "", email: email, createdAt: ts() };
+      return fs.collection("users").doc(cred.user.uid).set(prof).then(function () { prof.createdAt = null; S.profile = prof; });
+    }).then(function () {
+      S.signingUp = false; closeLayer(); updateTabs(); toast("Welcome to RentDrive"); afterAuth();
+    }).catch(function (e) {
+      S.signingUp = false; reset(); setErr("authErr", authMsg(e));
+      if (S.user) { loadProfile(); }
+    });
+  }
+  function submitProfile() {
+    var name = $("pname").value.trim(), phone = $("pphone").value.trim(), type = $("ptype").value, company = $("pcompany").value.trim();
+    if (name.length < 2) return setErr("profileErr", "Please enter your name.");
+    if (phone.replace(/\D/g, "").length < 7) return setErr("profileErr", "Please enter a valid phone number.");
+    if (type === "company" && company.length < 2) return setErr("profileErr", "Please enter your company name.");
+    setErr("profileErr", "");
+    var data = { name: name, phone: phone, type: type, companyName: type === "company" ? company : "", email: S.user.email };
+    var ref = fs.collection("users").doc(S.user.uid);
+    var job;
+    if (S.profile) job = ref.update(data).then(function () { S.profile = Object.assign({}, S.profile, data); });
+    else { var full = Object.assign({ createdAt: ts() }, data); job = ref.set(full).then(function () { full.createdAt = null; S.profile = full; }); }
+    job.then(function () { toast("Saved"); updateTabs(); render(true); }).catch(function () { setErr("profileErr", "Could not save. Check your internet and try again."); });
+  }
+  function askSignIn(mode, note, action) {
+    S.authMode = mode; S.authNote = note || ""; S.pendingAction = action || null; showLayer("auth");
+  }
+
+  /* ---------- booking ---------- */
+  function openBook(id) {
+    var c = find(id); if (!c) return;
+    if (!S.user) return askSignIn("signin", "Sign in or create an account to book a car.", function () { openBook(id); });
+    if (!S.profile) { S.view = "account"; render(); toast("Please complete your profile first."); return; }
+    if (c.ownerId === S.user.uid) return toast("This is your own car.");
+    if (parse(S.to) <= parse(S.from)) { S.view = "home"; S.error = "Drop-off must be after pick-up."; render(); return; }
+    S.sheet = id; showLayer("book");
+  }
+  function confirmBooking() {
+    var c = find(S.sheet), n = days(); if (!c || S.saving) return;
+    function fail(m) { setErr("sheetErr", m); }
+    if (n > 30) return fail("Bookings are limited to 30 days. Please shorten your dates.");
+    if (!fs) return fail("No internet connection. Please try again.");
+    var btn = document.querySelector("[data-confirm]");
+    S.saving = true; btn.disabled = true; btn.textContent = "Sending…"; fail("");
+    var ref = fs.collection("bookings").doc(), batch = fs.batch();
+    batch.set(ref, { carId: c.id, carName: c.name, ownerId: c.ownerId, renterId: S.user.uid, renterName: S.profile.name, renterPhone: S.profile.phone,
+      from: S.from, to: S.to, days: n, total: c.rate * n, place: S.place, status: "pending", createdAt: ts() });
+    dayKeys(S.from, S.to).forEach(function (k) { batch.set(fs.collection("busy").doc(c.id + "_" + k), { carId: c.id, day: k, bookingId: ref.id }); });
+    batch.commit().then(function () {
+      S.saving = false; closeLayer(); S.view = "trips"; render(); toast("Request sent to the owner"); refreshBusy();
+    }).catch(function (e) {
+      S.saving = false; btn.disabled = false; btn.textContent = "Send booking request";
+      fail(e && e.code === "permission-denied" ? "Sorry, this car was just booked for those dates. Please choose other dates." : "Could not send your request. Check your internet and try again.");
+      refreshBusy();
+    });
+  }
+  function changeBooking(b, status) {
+    var batch = fs.batch(), upd = { status: status };
+    if (status === "confirmed") upd.ownerPhone = S.profile.phone;
+    batch.update(fs.collection("bookings").doc(b.id), upd);
+    if (status !== "confirmed") dayKeys(b.from, b.to).forEach(function (k) { batch.delete(fs.collection("busy").doc(b.carId + "_" + k)); });
+    return batch.commit().then(function () { refreshBusy(); }).catch(function () { toast("Could not update. Check your internet."); });
+  }
+
+  /* ---------- car form ---------- */
+  function openForm(id) {
+    var c = id ? S.myCars.filter(function (x) { return x.id === id; })[0] : null;
+    S.form = { id: id || null, car: c, photos: ((c && c.photos) || []).map(function (u) { return { url: u }; }) };
+    showLayer("car");
+  }
+  function resize(file) {
+    return new Promise(function (resolve) {
+      if (!window.createImageBitmap) return resolve(file);
+      createImageBitmap(file).then(function (bmp) {
+        var s = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+        var c = document.createElement("canvas"); c.width = Math.round(bmp.width * s); c.height = Math.round(bmp.height * s);
+        c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+        c.toBlob(function (b) { resolve(b || file); }, "image/jpeg", 0.85);
+      }).catch(function () { resolve(file); });
+    });
+  }
+  function upload(file) {
+    return resize(file).then(function (blob) {
+      var fd = new FormData(); fd.append("file", blob); fd.append("upload_preset", UPLOAD_PRESET);
+      return fetch("https://api.cloudinary.com/v1_1/" + CLOUD_NAME + "/image/upload", { method: "POST", body: fd });
+    }).then(function (r) {
+      return r.json().then(function (j) {
+        if (!r.ok || !j.secure_url) throw new Error((j.error && j.error.message) || "Upload failed");
+        return j.secure_url;
+      });
+    });
+  }
+  function saveCar() {
+    var f = S.form, btn = $("carBtn");
+    var name = $("cname").value.trim(), rate = +$("crate").value, seats = Math.round(+$("cseats").value);
+    if (name.length < 2) return setErr("carErr", "Please enter the car name.");
+    if (!(rate > 0)) return setErr("carErr", "Please enter the price per day.");
+    if (!(seats >= 1 && seats <= 30)) return setErr("carErr", "Seats must be between 1 and 30.");
+    if (!f.photos.length) return setErr("carErr", "Please add at least one photo.");
+    if (f.photos.length > 8) return setErr("carErr", "Please use 8 photos or fewer.");
+    setErr("carErr", ""); btn.disabled = true;
+    var total = f.photos.filter(function (p) { return p.file; }).length, done = 0, urls = [];
+    var msg = $("carMsg"); msg.hidden = false; msg.textContent = total ? "Uploading photos (0 of " + total + ")…" : "Saving…";
+    f.photos.reduce(function (chain, p) {
+      return chain.then(function () {
+        if (p.url) { urls.push(p.url); return; }
+        return upload(p.file).then(function (u) { urls.push(u); done++; msg.textContent = "Uploading photos (" + done + " of " + total + ")…"; });
+      });
+    }, Promise.resolve()).then(function () {
+      var data = { name: name, cat: $("ccat").value, seats: seats, rate: rate, fuel: $("cfuel").value, transmission: $("cgear").value,
+        city: $("ccity").value, photos: urls, available: true, status: "pending", ownerName: ownerLabel(S.profile) };
+      if (f.id) { data.available = f.car.available !== false; return fs.collection("cars").doc(f.id).update(data); }
+      data.ownerId = S.user.uid; data.createdAt = ts();
+      return fs.collection("cars").add(data);
+    }).then(function () {
+      var wasEdit = !!f.id; closeLayer(); S.ownerTab = "cars"; render(true);
+      toast(wasEdit ? "Saved. Waiting for approval." : "Submitted. We will review your car.");
+    }).catch(function (e) {
+      btn.disabled = false; msg.hidden = true;
+      var m = String((e && e.message) || e);
+      if (/permission/i.test(m)) m = "Could not save this car. Check the details and try again.";
+      else if (/preset|upload|network|fetch/i.test(m)) m = "Photo upload failed. Check your internet and try again.";
+      setErr("carErr", m);
+    });
+  }
+  function renderFormPhotos() { var b = $("cphotos"); if (b) b.innerHTML = formPhotos(); }
+
+  /* ---------- events ---------- */
+  document.addEventListener("click", function (e) {
+    var t = e.target.closest("button, [data-scrim]"); if (!t) return;
+    if (t.hasAttribute("data-scrim")) { if (e.target === t) closeLayer(); return; }
+    var d = t.dataset, tt;
+    if (d.view) { S.view = d.view; S.pendingCancel = null; S.pendingDel = null; render(); return; }
+    if (d.go) { var s = $("search"); if (s) s.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+    if (t.hasAttribute("data-search")) {
+      if (parse(S.to) <= parse(S.from)) { S.error = "Drop-off must be after pick-up."; render(true); return; }
+      S.error = ""; S.searched = true; render(true); refreshBusy();
+      var r = $("results"); if (r) r.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
+    if (d.cat !== undefined) { S.cat = (d.cat === "" || S.cat === d.cat) ? null : d.cat; render(true); return; }
+    if (d.fav) { var i = S.favs.indexOf(d.fav); if (i > -1) S.favs.splice(i, 1); else S.favs.push(d.fav); persist(); render(true); return; }
+    if (d.rent) { openBook(d.rent); return; }
+    if (t.hasAttribute("data-close")) { closeLayer(); return; }
+    if (t.hasAttribute("data-confirm")) { confirmBooking(); return; }
+    if (t.hasAttribute("data-reload")) { loadCars(); return; }
+    if (d.theme) { S.theme = d.theme; applyTheme(); persist(); render(true); return; }
+    if (d.auth) {
+      var em = $("aemail"), keep = em ? em.value : "";
+      if (!S.layer) { S.authNote = ""; S.pendingAction = null; }
+      S.authMode = d.auth; showLayer("auth");
+      if (keep && $("aemail")) $("aemail").value = keep;
+      return;
+    }
+    if (t.hasAttribute("data-signout")) { auth.signOut().then(function () { S.view = "home"; render(); toast("Signed out"); }); return; }
+    if (t.hasAttribute("data-forgot")) {
+      var mail = $("aemail").value.trim();
+      if (!/^\S+@\S+\.\S+$/.test(mail)) return setErr("authErr", "Type your email above first, then tap Forgot password.");
+      auth.sendPasswordResetEmail(mail).then(function () { setErr("authErr", ""); var ok = $("authOk"); ok.textContent = "If that email has an account, a reset link is on its way."; ok.hidden = false; })
+        .catch(function (er) { setErr("authErr", authMsg(er)); });
+      return;
+    }
+    if (t.hasAttribute("data-listcar")) {
+      var go = function () { if (!S.profile) { S.view = "account"; render(); toast("Please complete your profile first."); return; } S.view = "owner"; S.ownerTab = "cars"; render(); openForm(null); };
+      if (!S.user) askSignIn("signup", "Create an account to list your car.", go); else go();
+      return;
+    }
+    if (t.hasAttribute("data-addcar")) { if (!S.profile) { S.view = "account"; render(); toast("Please complete your profile first."); return; } openForm(null); return; }
+    if (d.otab) { S.ownerTab = d.otab; S.pendingCancel = null; render(true); return; }
+    if (d.edit) { openForm(d.edit); return; }
+    if (d.del) { S.pendingDel = d.del; render(true); return; }
+    if (d.delYes) { S.pendingDel = null; fs.collection("cars").doc(d.delYes).delete().catch(function () { toast("Could not delete. Check your internet."); }); return; }
+    if (t.hasAttribute("data-keep")) { S.pendingCancel = null; S.pendingDel = null; render(true); return; }
+    if (d.ask) { S.pendingCancel = d.ask; render(true); return; }
+    if (d.accept) { tt = S.requests.filter(function (b) { return b.id === d.accept; })[0]; if (tt) changeBooking(tt, "confirmed"); return; }
+    if (d.yesOwner) { tt = S.requests.filter(function (b) { return b.id === d.yesOwner; })[0]; S.pendingCancel = null; if (tt) changeBooking(tt, tt.status === "pending" ? "declined" : "cancelled"); return; }
+    if (d.yesRenter) { tt = S.trips.filter(function (b) { return b.id === d.yesRenter; })[0]; S.pendingCancel = null; if (tt) changeBooking(tt, "cancelled"); return; }
+    if (d.cover) { var p = S.form.photos.splice(+d.cover, 1)[0]; S.form.photos.unshift(p); renderFormPhotos(); return; }
+    if (d.rm) { var rm = S.form.photos.splice(+d.rm, 1)[0]; if (rm.preview) URL.revokeObjectURL(rm.preview); renderFormPhotos(); return; }
+  });
+  document.addEventListener("change", function (e) {
+    var el = e.target;
+    if (el.id === "place") { S.place = el.value; if (S.searched) render(true); }
+    else if (el.id === "from") {
+      if (!el.value) return; S.from = el.value;
+      if (parse(S.to) <= parse(S.from)) { var n = parse(S.from); n.setDate(n.getDate() + 1); S.to = iso(n); }
+      S.error = ""; render(true); refreshBusy();
+    } else if (el.id === "to") { if (!el.value) return; S.to = el.value; S.error = ""; render(true); refreshBusy(); }
+    else if (el.id === "atype") { $("acompwrap").hidden = el.value !== "company"; }
+    else if (el.id === "ptype") { $("pcompwrap").hidden = el.value !== "company"; }
+    else if (el.id === "cfiles") {
+      if (!S.form) return;
+      Array.prototype.forEach.call(el.files, function (f) {
+        if (S.form.photos.length >= 8) return;
+        var item = { file: f, preview: "" };
+        try { item.preview = URL.createObjectURL(f); } catch (er) {}
+        S.form.photos.push(item);
+      });
+      renderFormPhotos(); setErr("carErr", "");
+      try { el.value = ""; } catch (er) {}
+    } else if (el.dataset && el.dataset.avail) {
+      fs.collection("cars").doc(el.dataset.avail).update({ available: el.checked }).catch(function () { toast("Could not update. Check your internet."); el.checked = !el.checked; });
     }
   });
+  document.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (e.target.id === "authForm") submitAuth();
+    else if (e.target.id === "profileForm") submitProfile();
+    else if (e.target.id === "carForm") saveCar();
+  });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && S.layer) closeLayer(); });
+  window.__back = function () {
+    if (S.layer) { closeLayer(); return true; }
+    if (S.view !== "home") { S.view = "home"; render(); return true; }
+    return false;
+  };
+
+  applyTheme();
+  render();
+  loadCars();
+
 })();
 </script>
 </body>
